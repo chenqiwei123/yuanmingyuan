@@ -23,6 +23,15 @@ async function check(){
   }
   browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
   const p=await browser.newPage({viewport:{width:1280,height:720}})
+  // Inspect real animation frames, including the first frame after WebGL setup.
+  await p.addInitScript(()=>{
+   window.initialGrips=[]
+   function sample(){
+    if(window.testWorld)initialGrips.push(testWorld.state.grip)
+    if(initialGrips.length<4)requestAnimationFrame(sample)
+   }
+   requestAnimationFrame(sample)
+  })
   const errors=[]
   p.on('pageerror',err=>errors.push(err.message))
   p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
@@ -56,6 +65,8 @@ async function check(){
    const s=await visit(q)
    assert(ok(s)&&s.step===2&&!s.blocked,q+JSON.stringify(s))
    assert(await p.locator('#hud').isVisible())
+   await p.waitForFunction(()=>initialGrips.length===4,null,{timeout:60000})
+   assert.deepEqual(await p.evaluate(()=>initialGrips),[0,0,0,0],'uncommanded grip on arrival at '+q)
    assert.match(await p.locator('#quest').innerText(),/自由游园/)
    assert.equal(await p.evaluate(()=>localStorage.getItem('ymystory1')),'2')
    if(q==='?scene=海晏堂'){

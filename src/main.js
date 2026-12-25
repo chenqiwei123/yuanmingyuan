@@ -334,7 +334,9 @@ function walk(dt){
 let last=performance.now()
 function animate(now){
  requestAnimationFrame(animate)
- let dt=Math.min(.09,(now-last)/1000);last=now
+ // The first RAF timestamp can precede the synchronous WebGL setup.
+ const dt=clamp((now-last)/1000,0,.09)
+ last=Math.max(last,now)
  if(document.hidden||dialog||window.testWorld?.paused)return
  time+=dt
  if(!playing){actor.root.visible=actor.boat.visible=false;display(time)}

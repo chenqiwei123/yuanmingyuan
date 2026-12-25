@@ -1,0 +1,71 @@
+# 圆明园 · 水法遗梦
+
+一款可以在浏览器中游玩的三维园林探索游戏。沿着六幅清代铜版画的线索穿过西洋楼，或登船去湖心看海岳开襟。三座园林，共有 **38 处景点** 可以自由到访。
+
+**[在线试玩](https://chenqiwei123.github.io/yuanmingyuan/)**　·　[下载离线版 ZIP](https://chenqiwei123.github.io/yuanmingyuan/yuanmingyuan-offline.zip)　·　[38 景图册](docs/gallery/README.md)　·　[游园手册与史料](docs/guide.md)
+
+[![海岳开襟实机画面，湖心方阁、牌楼与荷花。点击前往北岸码头](docs/gallery/lake.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E5%B2%B3%E5%BC%80%E8%A5%9F)
+
+*海岳开襟。点图前往北岸码头，按住 W 登舟，穿过荷塘抵达圆岛。*
+
+## 在同一个位置，看两段时光
+
+站在观水法石屏前，先找到喷泉后方的石拱，再按 **Q** 切换时代。水柱与楼阁隐去后，拱顶的卷纹、石柱和下方弧形石构仍能一一对照。按 **J** 打开图录，还可以翻看清代铜版画和 2019 年的遗址照片。
+
+| [盛景复原 · 站在鹿犬池前](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | [遗址示意 · 寻找残存的石拱](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95&era=ruins) |
+|---|---|
+| [![大水法喷泉与背后的远瀛观](docs/gallery/fountain.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | [![同机位的大水法遗址示意](docs/gallery/ruins.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95&era=ruins) |
+
+## 选一条游园路线
+
+**跟着画卷走。** 在[游戏首页](https://chenqiwei123.github.io/yuanmingyuan/)选择「启程寻迹」。你扮演一位图档整理员，从谐奇趣出发，穿过黄花阵，辨认海晏堂的生肖水钟，再到大水法和观水法寻找线索。第六章从湖岸登舟，为画卷补上最后一页。
+
+**随意逛逛。** 点击下方图片直接进入自由游园，原有的主线进度会保留。按 **M** 打开三园舆图，可以去圆明园的 20 景、长春园的 11 景和绮春园的 7 景。
+
+| [海晏堂 · 沿弧梯登楼前平台](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E6%99%8F%E5%A0%82) | [谐奇趣 · 提灯绕过喷泉](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%B0%90%E5%A5%87%E8%B6%A3) |
+|---|---|
+| [![海晏堂双弧梯与生肖喷泉](docs/gallery/haiyan.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E6%99%8F%E5%A0%82) | [![主角手持提灯](docs/gallery/lantern.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%B0%90%E5%A5%87%E8%B6%A3) |
+| [方壶胜境 · 乘舟看晚霞](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%96%B9%E5%A3%B6%E8%83%9C%E5%A2%83&time=dusk) | [鉴碧亭 · 登上绮春园方岛](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E9%89%B4%E7%A2%A7%E4%BA%AD) |
+| [![方壶胜境临水的三座亭台](docs/gallery/scene22.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%96%B9%E5%A3%B6%E8%83%9C%E5%A2%83&time=dusk) | [![鉴碧亭岛上重檐方亭](docs/gallery/scene33.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E9%89%B4%E7%A2%A7%E4%BA%AD) |
+
+<details>
+<summary>展开三园舆图</summary>
+
+![圆明园、长春园和绮春园的水系及景点分布](docs/gallery/map.jpg)
+
+[按景点浏览全部实机截图](docs/gallery/README.md)
+
+</details>
+
+## 操作
+
+建议使用支持 WebGL 2 的桌面版 Chrome 或 Edge，并开启图形加速。无需注册。离线版解压后双击 HTML 即可运行。主线进度和竞走纪录保存在当前浏览器中，线上与离线存档分开。
+
+| 操作 | 功能 |
+|---|---|
+| **W A S D**、**Shift**、**空格** | 移动、奔跑、跳跃。走入湖面自动乘舟 |
+| **拖动鼠标**、**滚轮**、**V** | 环顾、缩放、切换跟随视角、第一人称与俯瞰 |
+| **E**、**F** | 读取线索或札记，拿起或放下橙色提灯 |
+| **M**、**J** | 打开地图、图录与史料 |
+| **Q**、**T**、**P** | 切换时代、切换昼暮、保存园景照片 |
+| **Esc** | 暂停、重开主线或挑战黄花阵莲灯竞走 |
+
+## 复原依据
+
+景观参考清代西洋楼铜版画、《御制圆明园四十景诗》及园方研究资料。建筑以外观为主，地形、水系和园路作了压缩。盛景和遗址均为艺术化演绎，人物与剧情为虚构。请勿将游戏地图用于实地导航或测绘。
+
+[建模依据与取舍](docs/guide.md#建模依据与边界) · [图版来源及照片授权](docs/guide.md#图像和程序) · [Blender 建模流程](docs/guide.md#可编辑模型)
+
+## 本地构建与 GitHub Pages
+
+使用 Node.js 22 和 npm。游戏采用 Three.js、WebGL 2 和 esbuild，运行所需的模型数据已包含在仓库中。只玩游戏无需安装 Blender。
+
+```sh
+npm ci
+npm run build:pages
+```
+
+- 打开 `圆明园·水法遗梦.html` 可离线游玩。静态站点位于 `dist/`，图录资源按需加载。
+- 安装 Chrome 后执行 `npm run test:pages`，可在本机回环地址验证项目子路径、图录、景点直达和存档。更多检查见[验证命令](docs/guide.md#验证命令)。
+- 向 `main` 推送后，[GitHub Actions](https://github.com/chenqiwei123/yuanmingyuan/actions/workflows/pages.yml) 自动构建并部署站点及离线 ZIP。自行部署时，在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**。
+- 可在网址后添加 `?scene=海晏堂` 直接到访景点，也可追加 `&era=ruins` 或 `&time=dusk`。未识别的景名会回到首页。

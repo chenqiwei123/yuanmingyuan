@@ -1,0 +1,15 @@
+{
+  "name": "yuanmingyuan",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs --offline",
+    "build:pages": "node build.cjs --pages --offline",
+    "test:pages": "node qa/pages.cjs",
+    "test": "node qa/check.cjs story && node qa/check.cjs controls"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "playwright-core": "^1.51.1",
+    "three": "^0.170.0"
+  }
+}

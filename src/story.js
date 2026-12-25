@@ -1,0 +1,58 @@
+const site='https://www.yuanmingyuanpark.cn/'
+export const sources=[
+ ['北京市人民政府 · 圆明园遗址公园','https://www.beijing.gov.cn/renwen/rwzyd/qxdw/myhdlzqzh/ymyyzhgy/202309/t20230921_3263781.html'],
+ ['故宫博物院 ·《御制圆明园四十景诗》','https://www.dpm.org.cn/ancient/hall/158709.html'],
+ ['圆明园遗址公园 · 西洋楼铜版画',site+'ymyyj/yj034/201504/t20150420_693234.html'],
+ ['《圆明园研究》86 期 · 西洋楼的空间与水景',site+'xs/ktsb/202505/t20250506_4768240.html'],
+ ['圆明园遗址公园 · 黄花阵',site+'cgll/zyjd/ccy/201101/t20110105_231510.html'],
+ ['故宫博物院 · 海晏堂大水法','https://www.dpm.org.cn/lemmas/244051.html'],
+ ['北京市人民政府 · 圆明园石刻文物网上“复活”','https://www.beijing.gov.cn/renwen/sy/whkb/202007/t20200723_1956970.html'],
+ ['圆明园遗址公园 · 远瀛观遗址保护',site+'yzbh/yzgh/201805/t20180525_1511880.html'],
+ ['长春园 · 海岳开襟',site+'cgll/zyjd/ccy/201101/t20110105_231497.html'],
+ ['《圆明园研究》80 期 · 海岳开襟复原研究',site+'xs/ktsb/202406/t20240627_4658366.html'],
+ ['园方影像 · 海晏堂遗址',site+'ts/tjj/202005/t20200514_4404367.html'],
+ ['园方影像 · 远瀛观与大水法遗址',site+'ts/tjj/202005/t20200514_4404369.html'],
+ ['大英博物馆 · 西洋楼铜版画册','https://www.britishmuseum.org/collection/object/A_1916-0214-0-4'],
+ ['园方资料 · 海晏堂西立面',site+'ymyyj/yj019/201012/t20101226_229498.html'],
+ ['故宫博物院 · 三园地盘河道全图研究','https://www.dpm.org.cn/explode/others/203786.html'],
+ ['三园平面图 · 方位参考','https://commons.wikimedia.org/wiki/File:Yuanmingyuan_plan.jpg'],
+ ['园方资料 · 方壶胜境',site+'cgll/zyjd/ymy/fhjq/201101/t20110105_231470.html'],
+ ['园方资料 · 万方安和',site+'xw/202005/t20200518_4405204.html'],
+ ['园方资料 · 杏花春馆',site+'cgll/zyjd/ymy/jzjq/201101/t20110104_231401.html'],
+ ['园方资料 · 鉴碧亭',site+'cgll/zyjd/qcy/201101/t20110105_231484.html'],
+ ['园方资料 · 涵秋馆',site+'cgll/zyjd/qcy/201101/t20110105_231481.html'],
+ ['园方资料 · 凤麟洲',site+'cgll/zyjd/qcy/201101/t20110105_231483.html'],
+ ['园方资料 · 含经堂',site+'ymyyj/yj020/201012/t20101226_229503.html'],
+ ['园方资料 · 狮子林',site+'cgll/zyjd/ccy/201101/t20110105_231491.html'],
+ ['园方研究 · 如园延清堂',site+'xs/yjbg/202403/t20240328_4646527.html']
+]
+export const plates=[
+ ['谐奇趣南面','xie','South_façade_of_the_Palace_of_Harmonious_Delights_(Xieqiqu_nanmian)_(CBL_C_1608).jpg'],
+ ['花园正面 · 黄花阵','maze',"'South_Side_of_the_Huanghuazhen',_1786.jpg"],
+ ['海晏堂西面','haiyan','Yuanmingyuan_haiyan.jpg'],
+ ['远瀛观正面','yuan','Yuanmingyuan_yuanyingguan.jpg'],
+ ['大水法正面','dashuifa','Yuanmingyuan_dashuifa.jpg'],
+ ['观水法正面','guan','Yuanmingyuan_guanshuifa.jpg']
+]
+export const stops=[
+ {name:'谐奇趣',title:'弧廊藏泉',hint:'走到谐奇趣南面的喷泉旁',pos:[-91,6],spawn:[-91,18,0],refs:[3,2],plate:0,
+ text:'沿池边往两侧看。主楼伸出的弯廊，各接一座八角亭，三面围合，给中央喷泉留出位置。再抬头看，西式柱廊上方还有中式屋顶。',
+ tale:'画师在第一张图边写道，“看罢水，向北寻灯。”绕到主楼背后，黄花阵的南门就在那里。沿外侧道路也能到达。'},
+ {name:'黄花阵',title:'一灯入阵',hint:'穿过迷宫，抵达中央八方亭',pos:[-91,-55],spawn:[-91,-31,0],refs:[4],plate:1,
+ text:'阵墙约一米二高，能望见亭顶，却难一眼看清脚下的路。中秋夜，宫女曾手持莲花灯从四门出发，争先抵达中央。今天所见阵墙和亭子经过原址修复。',
+ tale:'亭中灯影的背面画着一匹马，旁边写着“午”。把这条线索带到东边海晏堂的水池边。'},
+ {name:'海晏堂',title:'正午的兽首',hint:'到海晏堂西侧校对水钟',pos:[-25,-15],spawn:[-33,-15,Math.PI/2],refs:[5,13,10],plate:2,
+ text:'海晏堂西面有两层、十一开间，左右石阶向水池弯下。十二生肖分列池边，各对应一个时辰。南排从子鼠开始，北排从丑牛开始，两个方向交错读，才能还原时序。',
+ tale:'沿水池往东绕过海晏堂，寻找有一头鹿和一群猎犬的喷泉。画师把两幅相邻的图夹在了一起。',
+ question:'亭中的“午”字，对应哪一个生肖？',options:['卯兔','午马','酉鸡'],answer:1,clue:'回想亭里的画，午时正对马。'},
+ {name:'大水法',title:'一鹿十犬',hint:'在大水法池前辨认远瀛观',pos:[87,-4],spawn:[87,6,0],refs:[6,7,11],plate:4,
+ text:'近处是大水法的石龛，池中十犬围鹿。两旁各有一座十三级喷水塔。再往北看，高台上的建筑叫远瀛观。铜版画将它和喷泉分别画在两张纸上。',
+ tale:'哪儿能把这两幅画叠成一个场景？沿中轴线向南去，石屏风前留着一处观景的位置。',
+ question:'站在池南向北望，哪座建筑在喷泉后方？',options:['海岳开襟','谐奇趣','远瀛观'],answer:2,clue:'翻开图录的第四幅，找有两座角楼的立面。'},
+ {name:'观水法',title:'画里与画外',hint:'到石屏前，按 Q 对照遗址',pos:[87,14],spawn:[87,14,0],refs:[7,6,12],plate:5,
+ text:'屏风位于观者身后。面向北方，视线穿过两座喷水塔，越过石龛，落在远瀛观。1860 年 10 月，英法联军劫掠、焚毁圆明园。其后石料流失和长期风化继续改变了遗址。',
+ tale:'画册末尾空着一页。离开石屏，切回盛景。去西南方的湖岸，乘舟驶向圆岛，把中式园林也收进画里。'},
+ {name:'海岳开襟',title:'湖上补卷',hint:'从湖岸泛舟，登上海岳开襟圆岛',pos:[-38,74],spawn:[-38,29,Math.PI],refs:[8,9],
+ text:'海岳开襟四面临水，圆台上居中建阁，四方设码头与牌楼。远望能看清圆岛与方阁的关系。如今岛外荷花盛开，岸石和台基仍能帮助人们辨认旧时的边界。',
+ tale:'你补上了最后一页。画中能留住喷泉的形状，却留不住一座园林的全部岁月。回到岸边，再看一次遗址，试着用留下的石头读懂那张图。'}
+]

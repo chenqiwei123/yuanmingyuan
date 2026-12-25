@@ -1,3 +1,4 @@
+import {canopy} from './surfaces.js'
 import * as T from 'three'
 import {MarchingCubes} from 'three/addons/objects/MarchingCubes.js'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -156,6 +157,7 @@ export function planting({texture,stamp,block,ao,box,beam,ball,cyl,local}){
   },leaf?1.28:1.16)
   return new T.MeshStandardMaterial({map,vertexColors:true,roughness:.86,bumpMap:map,bumpScale:leaf?.013:.036,side:T.DoubleSide})
  }
+ const tuftCard=new T.PlaneGeometry(),leafSpray=new T.MeshLambertMaterial({map:texture(512,canopy),side:T.DoubleSide,alphaTest:.43})
  const weathered=grain(false),needles=grain(true)
  function stone(x,y,z,w,h,d,c){
   stamp(pebble,x,y,z,w,h,d,new T.Color(c).multiplyScalar(1.46),random()*PI,random()*.39,random()*.3,weathered)
@@ -207,10 +209,14 @@ export function planting({texture,stamp,block,ao,box,beam,ball,cyl,local}){
     const a=2.39*j,w=(.81-.075*j)*s,h=(1.55+.437*j)*s
     const X=cos(a)*.316*s,Z=sin(a)*.316*s
     beam(0,1.22*s,0,X,h,Z,.069*s,0x714c32,.57)
-    stamp(bush,X,h,Z,w,w*.66,w,0xffffff,a,.1,0,needles)
+    stamp(bush,X,h,Z,w*.85,w*.57,w*.85,0xabbdb6,a,.1,0,needles)
     for(let k=0;k<5;k++){
      const b=k*tau/5+a
-     stamp(bush,X+.63*w*cos(b),h+.136*w*sin(k*3),Z+.63*w*sin(b),w*.5,w*.454,w*.55,0xf1fff5,b,0,0,needles)
+     stamp(bush,X+.63*w*cos(b),h+.136*w*sin(k*3),Z+.63*w*sin(b),w*.39,w*.32,w*.4,0x90a68b,b,0,0,needles)
+     for(let t=0;t<4;t++){
+      const q=b+t*.53
+      stamp(tuftCard,X+.725*w*cos(q),h+w*(.22+.23*sin(t*4+k)),Z+.725*w*sin(q),w*1.16,w*.862,1,[0x65813c,0x547136,0x3a5726,0x617c40][t],-q,1.13-.53*t,b,leafSpray)
+     }
     }
    }
    for(let j=0;j<3;j++)reed(.32*s*cos(2.1*j),.32*s*sin(2.1*j),.69*s,.86*s)

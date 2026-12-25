@@ -1,6 +1,6 @@
 import {places,parcels,regionAt,bridges} from './park.js'
 export function gardens(plan,kit){
- const {furnishings,detail,ao,scholar,bed,flower,reed,lotus,platform,frieze,hang,local,box,beam,hip,rail,stone,tree,sign,block,pave,cyl,ball,rand,pavilion,stair,layer,meshZone,ancient,common,ruins}=kit
+ const {screen,timber,furnishings,detail,ao,scholar,bed,flower,reed,lotus,platform,frieze,hang,local,box,beam,hip,rail,stone,tree,sign,block,pave,cyl,ball,rand,pavilion,stair,layer,meshZone,ancient,common,ruins}=kit
  const {sin,cos,PI}=Math
  const red=0x943325,blue=0x15585b,stoneColor=0xe8dfc1,gold=0xd49b40,green=0x35625c,slate=0x354949
  function roofBand(w,d,y,c=blue){
@@ -52,26 +52,20 @@ export function gardens(plan,kit){
    for(let k of [-1,1]){
     let z=k*d*.5
     block(x,z,.46,.46,h+.8)
-    cyl(x,.8+h/2,z,.211,h,wood,.94,20)
+    cyl(x,.8+h/2,z,.211,h,0xffe8cd,.94,24,.211,timber)
     cyl(x,.98,z,.31,.28,stoneColor,1.18)
     cyl(x,h+.29,z,.275,.34,blue)
     if(i===n)continue
     if(!gate){
      box(x+1.625,h*.51+.82,z-k*.685,2.82,h*.74,.16,glass)
-     for(let j=0;j<8;j++)box(x+.28+j*.38,h*.51+.82,z-.52*k,.05,h*.74,.063,0xae7440)
-     for(let j=0;j<5;j++)box(x+1.62,h*(.19+j*.16)+.82,z-k*.51,2.75,.041,.051,0xb77c42)
+     screen(x+1.625,1.54+h*.435,z-.57*k,2.79,h*.87-1.36,k)
      box(x+1.625,1.64,z-k*.5,2.72,1.19,.11,wood)
      if(k===1)for(let l=0;l<3;l++){
       let X=x+.74+l*.886
       box(X,1.64,z-.407,.794,.98,.078,0xab4831)
       box(X,1.64,z-.358,.71,.86,.04,wood)
       box(X,1.64,z-.318,.34,.34,.065,0xb86d35,0,0,.785)
-      for(let u of [2.53,3.26]){
-       if(!plaque||!styles[plaque])box(X,u,z-.44,.38,.38,.048,0xd49246,0,0,.785)
-       else for(let side of [-1,1])for(let tip of [-1,1]){
-        box(X+.14*side,u+.14*tip,z-.431,.409,.039,.047,0xefbb6b,0,0,-.785*tip*side)
-       }
-      }
+
      }
     }else if(i!==Math.floor(n/2)){
      box(x+1.625,h*.5+.6,0,3.23,h,.49,red)

@@ -1,5 +1,6 @@
 module.exports=async({p,fs})=>{
  await p.setViewportSize({width:768,height:432})
+ fs.mkdirSync('qa/v4',{recursive:true})
  const audit=[]
  for(let i=0;i<38;i++){
   const {jpg,...row}=await p.evaluate(i=>{
@@ -21,7 +22,7 @@ module.exports=async({p,fs})=>{
     for(let j=0;j<o.count;j++){
      if(Math.hypot(m[j*16+12]-x,m[j*16+14]-z)>24)continue
      triangles+=(g.index?.count||g.attributes.position.count)/3;meshes++
-     if(g.name){plants++;seen.add(g.name)}
+     if(g.name&&!['卷叶花饰','石窗套','筒瓦与瓦当','瓶形栏杆'].includes(g.name)){plants++;seen.add(g.name)}
     }
    })
    const canvas=w.renderer.domElement
@@ -29,16 +30,16 @@ module.exports=async({p,fs})=>{
      boat:w.state.boating,triangles,meshes,plants,flora:[...seen],jpg:canvas.toDataURL('image/jpeg',.91).split(',')[1]}
   },i)
   const id=String(i+1).padStart(2,'0')
-  fs.writeFileSync('qa/v3/scene'+id+'.jpg',Buffer.from(jpg,'base64'))
+  fs.writeFileSync('qa/v4/scene'+id+'.jpg',Buffer.from(jpg,'base64'))
   audit.push({...row,id})
   console.log(id,row.name,row.features,row.triangles,row.plants,row.blocked)
  }
- fs.writeFileSync('qa/v3/sites.json',JSON.stringify(audit,null,2))
+ fs.writeFileSync('qa/v4/sites.json',JSON.stringify(audit,null,2))
  let md='# 三园近景检查记录\n\n从离线版取图。点击景点查看实机画面。按各景点标记周围 24 个游戏单位，统计盛景可见图层中实例化的构件和三角面。邻景可能重复计入。统计只用于排查漏建、空场和传送受阻。图中构件可跨景点复用，数量不代表历史复原等级。\n\n|景点|近景细节|植物和山石|构件数|三角面|落点|\n|---|---|---|---:|---:|---|\n'
  for(const row of audit)md+='|['+row.name+'](scene'+row.id+'.jpg)|'+row.features+'|'+row.flora.join('、')+'|'+row.meshes+'|'+row.triangles+'|'+(row.blocked?'受阻':row.boat?'乘舟':'步行')+'|\n'
- fs.writeFileSync('qa/v3/逐景检查.md',md)
+ fs.writeFileSync('qa/v4/逐景检查.md',md)
  for(let page=0;page<2;page++){
-  let images=audit.slice(page*20,page*20+20).map(r=>[r.id+'   '+r.name,fs.readFileSync('qa/v3/scene'+r.id+'.jpg').toString('base64')])
+  let images=audit.slice(page*20,page*20+20).map(r=>[r.id+'   '+r.name,fs.readFileSync('qa/v4/scene'+r.id+'.jpg').toString('base64')])
   const jpg=await p.evaluate(async images=>{
    const c=document.createElement('canvas')
    c.width=1400;c.height=1170
@@ -52,7 +53,7 @@ module.exports=async({p,fs})=>{
    }
    return c.toDataURL('image/jpeg',.94).split(',')[1]
   },images)
-  fs.writeFileSync('qa/v3/survey'+(page+1)+'.jpg',Buffer.from(jpg,'base64'))
+  fs.writeFileSync('qa/v4/survey'+(page+1)+'.jpg',Buffer.from(jpg,'base64'))
  }
  if(audit.some(r=>!r.features||r.meshes<100||!r.plants||r.blocked||r.region<0))throw Error('see sites.json')
 }

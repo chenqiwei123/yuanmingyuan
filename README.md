@@ -2,11 +2,19 @@
 
 一款可以在浏览器中游玩的三维园林探索游戏。沿着六幅清代铜版画的线索穿过西洋楼，或登船去湖心看海岳开襟。三座园林，共有 **38 处景点** 可以自由到访。
 
-**[在线试玩](https://chenqiwei123.github.io/yuanmingyuan/)**　·　[下载离线版 ZIP](https://chenqiwei123.github.io/yuanmingyuan/yuanmingyuan-offline.zip)　·　[38 景图册](docs/gallery/README.md)　·　[游园手册与史料](docs/guide.md)
+**[在线试玩](https://chenqiwei123.github.io/yuanmingyuan/)**　·　[12 秒实机演示](https://chenqiwei123.github.io/yuanmingyuan/showcase.mp4)　·　[下载离线版 ZIP](https://chenqiwei123.github.io/yuanmingyuan/yuanmingyuan-offline.zip)　·　[38 景图册](docs/gallery/README.md)　·　[游园手册与史料](docs/guide.md)
 
 [![海岳开襟实机画面，湖心方阁、牌楼与荷花。点击前往北岸码头](docs/gallery/lake.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E5%B2%B3%E5%BC%80%E8%A5%9F)
 
 *海岳开襟。点图前往北岸码头，按住 W 登舟，穿过荷塘抵达圆岛。*
+
+## 走近看人物和建筑
+
+按 **O** 切换到人物特写，拖动鼠标绕到侧面，滚轮可以看清发簪、耳坠与衣襟上的盘扣。再按 **O** 回到跟随视角。前往海晏堂，沿双弧梯登上平台，向两侧看石窗框、瓶形栏杆和瓦当。
+
+| 谐奇趣前的人物近景 | 海晏堂西立面与侧阳台 |
+|---|---|
+| ![游园人的发簪、面部和绣衣](docs/gallery/portrait.jpg) | ![海晏堂的石窗套、灰瓦和弧梯](docs/gallery/balcony.jpg) |
 
 ## 在同一个位置，看两段时光
 
@@ -45,6 +53,7 @@
 |---|---|
 | **W A S D**、**Shift**、**空格** | 移动、奔跑、跳跃。走入湖面自动乘舟 |
 | **拖动鼠标**、**滚轮**、**V** | 环顾、缩放、切换跟随视角、第一人称与俯瞰 |
+| **O** | 切换人物特写和跟随视角 |
 | **E**、**F** | 读取线索或札记，拿起或放下橙色提灯 |
 | **M**、**J** | 打开地图、图录与史料 |
 | **Q**、**T**、**P** | 切换时代、切换昼暮、保存园景照片 |

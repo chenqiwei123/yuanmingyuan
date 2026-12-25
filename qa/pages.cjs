@@ -72,6 +72,13 @@ async function check(){
    if(q==='?scene=海晏堂'){
     fs.mkdirSync('qa/working',{recursive:true})
     await p.screenshot({path:'qa/working/'+(live?'live':'local')+'-pages.jpg',quality:90})
+    await p.keyboard.press('o')
+    assert.match(await p.locator('#toast').textContent(),/人物特写/)
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    await p.screenshot({path:'qa/working/'+(live?'live':'local')+'-portrait.jpg',quality:90})
+    await p.keyboard.press('o')
+    assert.match(await p.locator('#toast').textContent(),/回到跟随视角/)
+    console.log('Portrait camera and return to follow view OK')
    }
    console.log('Direct visit OK',q)
   }

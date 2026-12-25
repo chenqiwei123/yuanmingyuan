@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.jpg binary
 *.png binary
+*.mp4 binary
 *.zip binary
 *.blend binary

@@ -177,7 +177,7 @@ export function terrain(T,scene,plan,turf){
    let y=isWater?-1.39:0
    if(distance<0&&!isWater)y=Math.max(0,Math.min(1,Math.max(-x-879,x-225,z-690,-z-120)/56))*(11+6*Math.sin(x*.029)+3*Math.cos(z*.061))
    let shade=.93+.063*Math.sin(x*.29+Math.cos(z*.22))+.067*Math.cos(z*.27+x*.049)
-   let c=isWater?0x687b64:nearShore?0xb6aa83:inMap&&path(x,z)?0xdfc795:0x94a556
+   let c=isWater?0x687b64:nearShore?0xb6aa83:inMap&&path(x,z)?0xdfc795:0xdbe8ce
    color.set(c).multiplyScalar(shade);colors.push(...color.toArray())
    position.setY(i,y);uv.setXY(i,x/9,z/9)
   }

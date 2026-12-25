@@ -1,3 +1,4 @@
+import {lighting} from './illumination.js'
 import {motion,arrival} from './motion.js'
 import {plotMap,mapBody} from './atlas.js'
 import {places,regions,parcels,regionAt,bridgeY} from './park.js'
@@ -13,7 +14,7 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight,false)
 }
 window.onresize=resize;resize()
-const world=build(scene,renderer)
+const world=build(scene,renderer),draw=lighting(renderer,scene,camera)
 let hero=0,time=0
 const shots=[
  [-5,7,36,-16,6.2,98,41],
@@ -81,7 +82,7 @@ function panel(name,label,title,content,wide=false){
 }
 function guide(){
  panel('help','游园须知','操作指南',`<div class="guide">${[
- ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或点击交互提示'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
+ ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或点击交互提示'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
  <div class="row">${act('close','知道了','primary')}${act('full','切换全屏')}</div>`)
 }
 function archive(i=0){
@@ -223,7 +224,12 @@ function action(id){
   case 'reset':step=0;try{localStorage.removeItem('ymystory1')}catch{}eraSet(false);begin();break
   case 'era':if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);toast(era?'遗址示意 · 历经焚毁、流失与保护':'盛景复原 · 据清代图档演绎');break
   case 'light':world.light(night=!night);toast(night?'暮色':'晴昼');break
-  case 'camera':mode=(mode+1)%3;toast(['跟随视角','第一人称','高空俯瞰'][mode]);break
+  case 'portrait':{
+   if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=4.35;toast('回到跟随视角')}
+   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.024;radius=.84;toast('人物特写 · 拖动旋转，按 O 返回')}
+   break
+  }
+  case 'camera':if(radius<2.4){radius=4.35;yaw=-actor.root.rotation.y}mode=(mode+1)%3;toast(['跟随视角','第一人称','高空俯瞰'][mode]);break
   case 'photo':{
    let a=document.createElement('a');a.href=view.toDataURL('image/jpeg',.95);a.download='圆明园-'+Date.now()+'.jpg';a.click();toast('园景照片已生成');break
   }
@@ -238,7 +244,7 @@ window.onkeydown=e=>{
  if(k==='Space')e.preventDefault()
  keys.add(k)
  if(e.repeat)return
- action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyP:'photo',KeyH:'help'})[k])
+ action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyO:'portrait',KeyP:'photo',KeyH:'help'})[k])
 }
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=release
@@ -249,7 +255,7 @@ view.onpointermove=e=>{
  drag=[e.clientX,e.clientY,e.pointerId]
 }
 view.onlostpointercapture=()=>drag=null
-view.onwheel=e=>{radius=clamp(radius+e.deltaY*.005,2.4,11)}
+view.onwheel=e=>{if(!playing||dialog||mode!==0)return;radius=clamp(radius+e.deltaY*(radius<2.4?.0017:.005),.48,11)}
 const joystick=$('pad')
 joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);joystick.onpointermove(e)}
 joystick.onpointermove=e=>{
@@ -285,18 +291,19 @@ function walk(dt){
  actor.boat.visible=boating
  actor.boat.position.copy(pos);actor.boat.position.y-=.13;actor.boat.rotation.y=actor.root.rotation.y
  actor.root.visible=mode!==1
- const focus=pos.clone();focus.y=player.cameraHeight+(mode===1?1.58:1.37)
+ const portrait=mode===0?clamp((2.4-radius)/1.6,0,1):0
+ const focus=pos.clone();focus.y=player.cameraHeight+(mode===1?1.58:1.37+.16*portrait)
  let r=mode===2?43:mode===1?0:radius
  let a=mode===2?1.33:pitch
  const forward=new T.Vector3(Math.sin(yaw)*Math.cos(a),-Math.sin(a),-Math.cos(yaw)*Math.cos(a))
  if(!mode){
   for(let j=.2;j<r;j+=.2)if(hit(focus.x-j*forward.x,focus.z-j*forward.z,.08,focus.y-j*forward.y)||world.ground.floor(focus.x-j*forward.x,focus.z-j*forward.z)>focus.y-j*forward.y-.21){r=j-.12;break}
-  if(r<1.1)actor.root.visible=false
+  if(r<Math.min(1.1,radius*.8))actor.root.visible=false
  }
  camera.position.copy(focus).addScaledVector(forward,-r)
  camera.position.y=Math.max(camera.position.y,.55)
  camera.lookAt(focus.addScaledVector(forward,mode===1?10:1.7))
- let fov=mode===1?73:mode===2?56:61
+ let fov=mode===1?73:mode===2?56:61-23*portrait
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  camera.updateMatrixWorld()
  if(lastMap+.08<time||!dt){paintMap($('radar'),true);lastMap=time}
@@ -339,10 +346,10 @@ function animate(now){
  last=Math.max(last,now)
  if(document.hidden||dialog||window.testWorld?.paused)return
  time+=dt
- if(!playing){actor.root.visible=actor.boat.visible=false;display(time)}
+ if(!playing){actor.cast.visible=actor.root.visible=actor.boat.visible=false;display(time)}
  else {walk(dt);if(racing){elapsed+=dt;raceTime()}}
  populateTick(dt,time,playing?pos:camera.position)
- world.tick(time,camera);renderer.render(scene,camera)
+ world.tick(time,camera);draw()
 }
 // Gallery links open free exploration without changing the story save.
 function openPreview(query){
@@ -357,16 +364,24 @@ function openPreview(query){
  if(query.get('era')==='ruins')eraSet(true)
  if(query.get('time')==='dusk')action('light')
 }
-openPreview(new URLSearchParams(location.search))
-animate(last);$('loading').hidden=true
+// TextureLoader decodes the embedded JPEGs asynchronously, including offline.
+T.DefaultLoadingManager.onLoad=()=>{
+ T.DefaultLoadingManager.onLoad=undefined
+ openPreview(new URLSearchParams(location.search))
+ last=performance.now();animate(last);$('loading').hidden=true
+ setupDiagnostics()
+}
+function setupDiagnostics(){
 window.testWorld={get state(){return {...player.debug,step,near,dialog,era,boating,pos:pos.toArray(),hero,mode,blocked:hit(pos.x,pos.z),region:regionAt(pos.x,pos.z),locale:nearbyPark?.name}},get maze(){return world.maze},walk}
 if(location.search.includes('audit'))Object.assign(window.testWorld,{
  world,actor,player,places,stops,scene,camera,renderer,eraSet,visit,setPos,
  stand(x,z,a=0){keys.clear();pos.set(x,0,z);yaw=a;actor.root.rotation.y=-a;player.reset();walk(0)},
- frame(){world.tick(time,camera);renderer.render(scene,camera)},
+ advance(dt){time+=dt;walk(dt);populateTick(dt,time,pos)},
+ frame(){world.tick(time,camera);draw()},
  view(x,y,z,X,Y,Z,f=57,self=false){
-  actor.root.visible=self
+  actor.cast.visible=self&&actor.cast.visible;actor.root.visible=self
   camera.fov=f;camera.position.set(x,y,z);camera.lookAt(X,Y,Z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   this.frame()
  }
 })
+}

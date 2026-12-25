@@ -16,8 +16,9 @@ def group(key):
  return groups[key]
 textures={}
 for i,(uid,url) in enumerate(data['textures'].items()):
- path=root/'qa'/'working'/f'colour{i}.png';path.write_bytes(base64.b64decode(url))
- im=bpy.data.images.load(str(path));im.pack();im.filepath=f'//embedded/atlas{i}.png';textures[uid]=im
+ ext='jpg' if url.startswith('/9j/') else 'png'
+ path=root/'qa'/'working'/f'colour{i}.{ext}';path.write_bytes(base64.b64decode(url))
+ im=bpy.data.images.load(str(path));im.pack();im.filepath=f'//embedded/atlas{i}.{ext}';textures[uid]=im
 mats={}
 for key,info in data['mats'].items():
  m=bpy.data.materials.new('湖水' if info['water'] else '树冠' if info['alpha'] else '园景 '+key)
@@ -32,6 +33,13 @@ for key,info in data['mats'].items():
   mult=graph.nodes.new('ShaderNodeMixRGB');mult.blend_type='MULTIPLY';mult.inputs[0].default_value=1;mult.location=(-240,100)
   graph.links.new(c,mult.inputs[1]);graph.links.new(t.outputs['Color'],mult.inputs[2]);c=mult.outputs[0]
   if info['alpha']:graph.links.new(t.outputs['Alpha'],p.inputs['Alpha'])
+ if 'normal' in info:
+  t=graph.nodes.new('ShaderNodeTexImage');t.image=textures[info['normal']];t.image.colorspace_settings.name='Non-Color';t.location=(-650,-435)
+  n=graph.nodes.new('ShaderNodeNormalMap');n.location=(-250,-330);n.inputs['Strength'].default_value=info['strength']
+  graph.links.new(t.outputs[0],n.inputs['Color']);graph.links.new(n.outputs['Normal'],p.inputs['Normal'])
+ if max(info['gain'])>1:
+  boost=graph.nodes.new('ShaderNodeVectorMath');boost.operation='MULTIPLY';boost.inputs[1].default_value=info['gain']
+  graph.links.new(c,boost.inputs[0]);c=boost.outputs[0]
  graph.links.new(c,p.inputs['Base Color']);mats[key]=m
  if info['water']:
   t=graph.nodes.new('ShaderNodeTexCoord')
@@ -120,6 +128,7 @@ camera('方壶胜境',(-236,-42,5),(-255,0,5),36)
 camera('海晏堂弧梯',(-12,.63,4.2),(-6.3,6.34,2.89),23)
 camera('花石',(-21.5,-1.21,1.52),(-15.91,-3.63,1.18),34)
 camera('海晏堂正面',(-35,13,4),(2,15,5),22)
+camera('人物特写',(-91.21,-5.59,1.66),(-91,-6.3,1.59),43)
 scene.camera=camera('海岳开襟',(-7,-34,6.3),(-38,-97,8.8),31)
 light=bpy.data.lights.new('晴昼','SUN');light.energy=3.1;light.angle=.075;light.color=(1,.89,.69)
 ob=bpy.data.objects.new('日光',light);group('00 镜头与灯光').objects.link(ob);ob.rotation_euler=(-.81,-.72,.05)
@@ -145,4 +154,4 @@ for area in bpy.context.screen.areas:
   space.shading.color_type='VERTEX';space.overlay.show_overlays=False
   space.clip_end=3000;space.region_3d.view_perspective='CAMERA'
 print('triangles',tris,'objects',len(scene.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·花石与阶庭.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·清晖.blend'),compress=True)

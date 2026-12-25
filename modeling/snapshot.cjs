@@ -13,9 +13,12 @@ const {chromium}=require('playwright-core'),fs=require('fs'),{pathToFileURL}=req
     for(let i=0;i<a.length;i+=16000)v+=String.fromCharCode(...a.subarray(i,i+16000))
     return btoa(v)
   }
+
+  async function snapshot(){
+  await new Promise((resolve,reject)=>{T.DefaultLoadingManager.onLoad=resolve;T.DefaultLoadingManager.onError=()=>reject(Error('Surface load failed'))})
   const out={geos:{},mats:{},batches:[],textures:{},places}
   scene.traverse(o=>{
-   if(!o.isMesh||!o.visible||o.material.transparent||o.material.isShaderMaterial&&!o.isReflector)return
+   if(!o.isMesh||!o.visible||(o.material.transparent&&!o.material.alphaTest)||o.material.isShaderMaterial&&!o.isReflector)return
    if(o.parent?.parent?.parent===w.ruins)return
    let ancestor=o,label="01 场地"
    while(ancestor){
@@ -33,20 +36,23 @@ const {chromium}=require('playwright-core'),fs=require('fs'),{pathToFileURL}=req
     out.geos[g.id]={tag:g.name,positions:b64(p.position.array),uv:p.uv?b64(p.uv.array):'',colors:p.color?b64(p.color.array):'',faces:b64(Uint32Array.from(g.index?.array||Array.from({length:p.position.count},(_,i)=>i)))}
    }
    if(!out.mats[m.id]){
-    let t=m.map,tex=t?.source.uuid
-    if(t&&!out.textures[tex])out.textures[tex]=t.image.toDataURL().split(',')[1]
-    out.mats[m.id]={tex,repeat:t?.repeat.toArray()||[1,1],alpha:m.alphaTest>.1,water:!!o.isReflector}
+    let t=m.map,tex=t?.source.uuid,normal=m.normalMap?.source.uuid
+    if(normal&&!out.textures[normal])out.textures[normal]=m.normalMap.image.src.split(',')[1]
+    if(t&&!out.textures[tex])out.textures[tex]=(t.image.toDataURL?t.image.toDataURL():t.image.src).split(',')[1]
+    out.mats[m.id]={tex,normal,strength:m.normalScale?.x,gain:m.map?m.color.toArray():[1,1,1],repeat:t?.repeat.toArray()||[1,1],alpha:m.alphaTest>0,water:!!o.isReflector}
    }
-   out.batches.push({g:g.id,m:m.id,label,matrices:b64(o.instanceMatrix?.array||Float32Array.from(o.matrixWorld.elements)),colors:b64(o.instanceColor?.array||Float32Array.from(o.isReflector?[.048,.24,.21]:m.color.toArray()))})
+   out.batches.push({g:g.id,m:m.id,label,matrices:b64(o.instanceMatrix?.array||Float32Array.from(o.matrixWorld.elements)),colors:b64(o.instanceColor?.array||Float32Array.from(o.isReflector?[.048,.24,.21]:m.map?[1,1,1]:m.color.toArray()))})
   })
   window.out=JSON.stringify(out)
- `,resolveDir:process.cwd()},bundle:true,write:false,minify:true}).outputFiles[0].text
+  }
+  window.ready=snapshot()
+ `,resolveDir:process.cwd()},bundle:true,loader:{'.jpg':'dataurl','.png':'dataurl'},write:false,minify:true}).outputFiles[0].text
  const b=await chromium.launch({channel:'chrome',headless:true})
  try{
  const p=await b.newPage()
  p.on('pageerror',e=>console.error(e))
  await p.addScriptTag({content:pack})
- const json=await p.evaluate(()=>window.out)
+ const json=await p.evaluate(async()=>{await window.ready;return window.out})
  fs.mkdirSync('qa/working',{recursive:true})
  fs.writeFileSync('qa/working/mesh.json',json)
  console.log('Packed game world',json.length)

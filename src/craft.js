@@ -121,12 +121,21 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
  }
  // Individually recognizable silhouettes around the water clock.
  function zodiac(i){
-  const metal=0x73503b,rim=0xb27e46,black=0x281e16
+  const metal=0x513929,rim=0x86633e,black=0x281e16
+  for(let side=0;side<4;side++)local(0,0,side*PI/2,()=>{
+   box(0,.747,.602,.964,.862,.078,0xa79e90)
+   box(0,.747,.645,.874,.785,.028,0xd6cbb8)
+   if(side!==0)for(let j=0;j<8;j++){
+    const a=j*PI*.25
+    ball(.191*cos(a),.745+.191*sin(a),.667,.193,.059,.067,0xe4d9c5,0,0,a)
+   }
+   for(let k of [-1,1])box(.476*k,.756,.666,.053,.906,.053,pale)
+  })
   for(let y of [.18,1.287])box(0,y,0,1.29,.11,1.35,pale)
-  turned('bust',[[.47,1.38],[.452,1.51],[.365,1.64],[.41,1.75],[.42,1.86],[.33,1.96],[.23,2.11]],0,0,0,1,0x4c6962,.043)
+  turned('bust',[[.47,1.38],[.452,1.51],[.365,1.64],[.41,1.75],[.42,1.86],[.33,1.96],[.23,2.11]],0,0,0,1,0x413d33,.043)
   for(let s of [-1,1]){
-   ball(s*.246,1.872,.156,.139,.249,.131,0x537166,0,0,s*.42)
-   beam(.25*s,1.842,.272,.109*s,1.656,.345,.103,0x526f62)
+   ball(s*.246,1.872,.156,.139,.249,.131,0x494234,0,0,s*.42)
+   beam(.25*s,1.842,.272,.109*s,1.656,.345,.103,0x483e31)
    ball(.089*s,1.673,.36,.103,.077,.073,metal)
    beam(.224*s,1.98,.22,0,1.754,.427,.027,rim)
   }
@@ -156,7 +165,7 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
    if(i===0||i===2||dragon)for(let j=0;j<3;j++)beam(.104*s,2.19,.34,s*(.383+j*.021),2.12+j*.082,.36,.012,rim,.34)
    if(i===2)for(let j=0;j<3;j++)ball(s*.197,2.353+j*.065,.19,.114,.024,.042,black,0,0,s*.62)
    if(boar)beam(s*.134,2.122,.325,s*.196,2.236,.44,.043,pale,.16)
-   if(snake)ball(s*.25,2.239,-.125,.161,.301,.094,0x638075,0,0,s*.16)
+   if(snake)ball(s*.25,2.239,-.125,.161,.301,.094,0x453d34,0,0,s*.16)
   }
   if(chicken){
    for(let j=-2;j<=2;j++)ball(0,2.58-j*j*.026,j*.086,.064,.167,.074,0x90462a)

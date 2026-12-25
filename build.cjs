@@ -1,5 +1,5 @@
 const fs=require('fs'),esbuild=require('esbuild')
-const js=esbuild.buildSync({entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',target:'es2020',minify:true,legalComments:'none'}).outputFiles[0].text
+const js=esbuild.buildSync({entryPoints:['src/main.js'],bundle:true,loader:{'.jpg':'dataurl','.png':'dataurl'},write:false,format:'iife',target:'es2020',minify:true,legalComments:'none'}).outputFiles[0].text
 const read=f=>fs.readFileSync(f,'utf8')
 let html=read('src/index.html').replace('/*CSS*/',()=>read('src/style.css')).replace('/*JS*/',()=>js)
 html=html.replace('</html>',()=>'<!--\n'+read('node_modules/three/LICENSE')+'-->\n</html>')
@@ -8,6 +8,7 @@ const files=['xie','maze','haiyan','yuan','dashuifa','guan','photo']
 if(process.argv.includes('--pages')){
  fs.mkdirSync('dist/assets',{recursive:true})
  fs.writeFileSync('dist/index.html',html)
+ fs.copyFileSync('docs/gallery/showcase.mp4','dist/showcase.mp4')
  for(const name of files)fs.copyFileSync('assets/'+name+'.jpg','dist/assets/'+name+'.jpg')
 }
 if(process.argv.includes('--offline')){

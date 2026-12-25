@@ -1,68 +1,52 @@
 import {skiff} from './details.js'
-import {dress} from './workshop.js'
+import {dress} from './wardrobe.js'
 import * as T from 'three'
-export function traveller(scene,hero=true){
+export function traveller(scene,hero=true,tone){
  const root=new T.Group(),boat=new T.Group(),body=new T.Group(),legs=[],arms=[]
  scene.add(root,boat);root.add(body)
- function part(parent,geo,color,x,y,z,w,h,d,rot=0){
-  let ob=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.72}))
-  ob.position.set(x,y,z);ob.scale.set(w,h,d);ob.rotation.z=rot
-  parent.add(ob);return ob
- }
- const sphere=new T.SphereGeometry(1,18,12),cube=new T.BoxGeometry(),tube=(t=1)=>new T.CylinderGeometry(t,1,1,20)
- const green=0x195956,jade=0x337970,ink=0x172d35,dark=0x1c191e,skin=0xe0ab7f,gold=0xe4b768,rust=0xa33829
  for(let k of [-1,1]){
-  let leg=new T.Group();leg.position.set(k*.114,.77,0);body.add(leg);legs.push(leg)
-  part(leg,tube(),ink,0,-.33,0,.088,.65,.09)
-  part(leg,sphere,dark,0,-.67,-.04,.087,.095,.153)
-  let arm=new T.Group();arm.position.set(k*.214,1.38,0);body.add(arm);arms.push(arm)
-  arm.rotation.z=k*.18
-  part(arm,sphere,green,0,-.09,0,.099,.154,.135)
-  part(arm,tube(.68),jade,0,-.31,0,.14,.47,.156)
-  part(arm,tube(),ink,0,-.53,0,.148,.09,.164)
-  part(arm,tube(),gold,0,-.48,0,.15,.022,.165)
-  part(arm,sphere,skin,0,-.613,-.02,.061,.104,.061)
+  const leg=new T.Group(),arm=new T.Group()
+  leg.position.set(k*.086,.77,0);arm.position.set(k*.178,1.322,0);arm.rotation.z=k*.078
+  body.add(leg,arm);legs.push(leg);arms.push(arm)
  }
- part(body,tube(.64),green,0,.7,0,.34,.77,.25)
- part(body,tube(),ink,0,.341,0,.35,.1,.26)
- part(body,tube(),gold,0,.397,0,.34,.018,.256)
- part(body,tube(1.29),jade,0,1.197,0,.205,.49,.152)
- part(body,tube(.46),green,0,1.45,0,.269,.15,.19)
- part(body,tube(),ink,0,1.015,0,.236,.105,.183)
- part(body,tube(),gold,0,1.052,0,.24,.012,.186)
- part(body,tube(),0xf5ebc9,0,1.52,0,.127,.048,.124)
- part(body,sphere,skin,0,1.699,-.037,.148,.197,.153)
- part(body,sphere,dark,0,1.765,.007,.173,.192,.171)
- part(body,sphere,dark,0,1.927,.065,.113,.116,.103)
- for(let k of [-1,1])part(body,sphere,dark,k*.061,1.68,-.179,.015,.009,.009)
- part(body,tube(),rust,0,1.916,.05,.119,.045,.116)
- part(body,cube,gold,0,1.935,.097,.39,.019,.019,.15)
- part(body,cube,rust,-.066,1.712,.173,.05,.439,.026,-.29)
- part(body,cube,0x71432b,0,1.24,.188,.053,.62,.034,.83)
- part(body,tube(),0x935a2c,.132,1.094,.227,.082,.58,.082,-.51)
- for(let k of [-1,1])part(body,tube(),gold,.132+.127*k,1.094+.227*k,.228,.088,.049,.088,-.51)
- part(body,sphere,gold,-.19,.95,.13,.057,.068,.037)
- const shade=new T.Mesh(new T.CircleGeometry(.47,32),new T.MeshBasicMaterial({color:0x271b10,transparent:true,opacity:.29,depthWrite:false}))
+ const mask=document.createElement('canvas');mask.width=mask.height=128
+ const ctx=mask.getContext('2d'),falloff=ctx.createRadialGradient(64,64,0,64,64,64)
+ falloff.addColorStop(0,'#000000');falloff.addColorStop(.42,'#000000a1');falloff.addColorStop(1,'#00000000')
+ ctx.fillStyle=falloff;ctx.fillRect(0,0,128,128)
+ const shade=new T.Mesh(new T.PlaneGeometry(1.34,1.34),new T.MeshBasicMaterial({map:new T.CanvasTexture(mask),transparent:true,opacity:.65,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;shade.position.y=.015;shade.scale.y=.67;root.add(shade)
  if(hero)skiff(boat)
  boat.visible=false
- let phase=0;const drape=hero?dress(body,arms):null
- const hand=new T.Object3D();hand.position.set(.063,-.614,-.016);arms[1].add(hand)
+ // The garden's static shadow atlas is cached. Keep a soft moving footprint
+ // on flat paths without re-rendering every building whenever a joint moves.
+ const cast=shade.clone()
+ if(hero){
+  const shape=document.createElement('canvas');shape.width=128;shape.height=256
+  const pen=shape.getContext('2d')
+  pen.filter='blur(6px)';pen.fillStyle='#131921'
+  pen.beginPath();pen.moveTo(21,24);pen.lineTo(111,24);pen.lineTo(85,146);pen.lineTo(91,191);pen.lineTo(38,191);pen.lineTo(42,147);pen.closePath();pen.fill()
+  pen.beginPath();pen.ellipse(64,209,18,22,0,0,Math.PI*2);pen.fill()
+  cast.geometry=new T.PlaneGeometry(1.02,2.11)
+  cast.material=new T.MeshBasicMaterial({map:new T.CanvasTexture(shape),depthWrite:false,transparent:true,opacity:.28})
+  scene.add(cast);cast.visible=false
+ }
+ let phase=0;const drape=dress(body,arms,legs,hero,tone)
+ const hand=new T.Object3D();hand.position.set(.032,-.619,-.015);arms[1].add(hand)
  let fingers,rest
  if(hero){
   const sleeve=arms[1].children[0]
   sleeve.geometry=sleeve.geometry.clone()
   fingers=sleeve.geometry.attributes.position;rest=fingers.array.slice()
-  part(arms[1],sphere,skin,.051,-.579,-.042,.016,.043,.022,-.49)
  }
  let airPose=0,previousGrip=-1
  const sole=new T.Vector3()
- return {root,boat,hand,step(dt,speed,t,move){
+ return {root,boat,hand,cast,step(dt,speed,t,move,dist){
+  if(!dt&&move&&!move.air)airPose=0
   phase+=dt*speed*2.23
   let v=Math.min(1,speed*.42)
-  legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(phase+i*Math.PI)*(hero?.334:.56)*v;arms[i].rotation.x=-leg.rotation.x*.81+.08})
-  if(drape)drape(phase,v,t,airPose)
-  body.position.y=.027*Math.abs(Math.sin(phase))*v+.006*Math.sin(t*2.3)
+  legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(phase+i*Math.PI)*(hero?.334:.35)*v;arms[i].rotation.x=-leg.rotation.x*.81+.08})
+  drape(phase,v,t,airPose,dist)
+  body.position.y=.011*Math.abs(Math.sin(phase))*v+.003*Math.sin(t*2.3)-.013
   body.rotation.x=-.014*speed
   if(move){
    let {air,velocity,grip,h,land,foot}=move
@@ -91,12 +75,18 @@ export function traveller(scene,hero=true){
    if(grip!==previousGrip){
     for(let i=0;i<fingers.count;i++){
      let x=rest[3*i],y=rest[3*i+1],z=rest[3*i+2],f=Math.max(0,(-y-.598)/.062)
-     if(f)fingers.setXYZ(i,x-grip*f*.056,y+grip*f*f*.039,z)
+     if(f)fingers.setXYZ(i,x-grip*f*.031,y+grip*f*f*.036,z)
     }
     fingers.needsUpdate=true;previousGrip=grip
    }
    shade.position.y=.016+h-root.position.y
-   shade.material.opacity=.28/(1+Math.max(0,root.position.y-h)*2.4)
+   const flat=!boat.visible&&Math.abs(foot(root.position.x+.55,root.position.z-.7)-h)<.02
+   cast.visible=flat&&root.visible
+   const shift=.83+Math.max(0,root.position.y-h)
+   cast.rotation.set(-Math.PI/2,0,2.484)
+   cast.position.set(root.position.x+.61*shift,h+.009,root.position.z-.79*shift)
+   cast.material.opacity=.285/(1+Math.max(0,root.position.y-h))
+   shade.material.opacity=.69/(1+Math.max(0,root.position.y-h)*2.4)
   }
   boat.rotation.z=.024*Math.sin(t*2.6)
  }}
@@ -110,17 +100,9 @@ export function populate(scene){
   [50,27,107,27,0x405d68],[-70,27,-45,27,0x886444],
   [-34,-6,-34,-29,0xb56837],[108,9,108,-23,0x6b4140]
  ].map(([x,z,X,Z,col],i)=>{
-   let npc=traveller(scene,false)
+   let npc=traveller(scene,false,col)
    scene.remove(npc.boat)
    npc.root.scale.setScalar(.89+(i%4)*.029)
-   npc.root.traverse(ob=>{
-    if(!ob.material)return
-    let c=ob.material.color.getHex()
-    if([0x195956,0x337970].includes(c)){
-     ob.material.color.setHex(col);if(c===0x195956)ob.material.color.multiplyScalar(.77)
-    }
-    if([0x935a2c,0x71432b,0xe4b768].includes(c))ob.visible=false
-   })
    let len=Math.hypot(X-x,Z-z)
    return {npc,x,z,X,Z,len,offset:.31+i*.267}
  })
@@ -143,7 +125,7 @@ export function populate(scene){
    npc.root.position.set(x+(X-x)*k,.047,z+(Z-z)*k)
    npc.root.visible=pos.distanceTo(npc.root.position)<65
    npc.root.rotation.y=Math.atan2(x-X,z-Z)+(q>1?Math.PI:0)
-   if(npc.root.visible)npc.step(dt,1.65,t+offset)
+   if(npc.root.visible)npc.step(dt,1.65,t+offset,null,pos.distanceTo(npc.root.position))
   })
   flock.position.set(-23+89*Math.cos(.077*t),19+Math.sin(t*.44)*1.44,7+75*Math.sin(t*.077))
   flock.rotation.y=-.077*t+Math.PI

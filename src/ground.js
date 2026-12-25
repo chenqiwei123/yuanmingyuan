@@ -72,17 +72,17 @@ export function sweepingStairs(T,kit,s){
  ground.fan(s,x0,z0,r,width,n,H)
  for(let i=0;i<n;i++){
   let t=i*Math.PI/(2*n),u=(i+1)*Math.PI/(2*n),h=H*(1-i/n)
-  slab(t,u,7.5,10.5,0,h-.072,i%2?0xe1cda8:0xe5d2b6)
-  slab(t,u+.002,7.47,10.53,h-.072,h,0xffefd7)
+  slab(t,u,7.5,10.5,0,h-.072,i%2?0xd7d1c7:0xd6d0c4)
+  slab(t,u+.002,7.47,10.53,h-.072,h,0xf3eee5)
   for(let edge of [7.57,10.43]){
-   slab(t,u,edge-.12,edge+.12,h,h+.16,0xc7af87)
+   slab(t,u,edge-.12,edge+.12,h,h+.16,0xb0a89d)
    let [x,,z]=point((t+u)/2,edge,h)
    block(x,z,.28,.28,h+1)
-   cyl(x,h+.45,z,.08,.61,0xe6d4b1,.67,12)
+   cyl(x,h+.45,z,.08,.61,0xe0dad1,.67,12)
    ball(x,h+.43,z,.106,.158,.106,0xf8e7c6)
    beam(...point(t,edge,h+.91),...point(u,edge,h+.91-H/n),.103,0xf8e7c6)
    if(i%5===0||i===n-1){
-    box(x,h+.51,z,.29,.96,.29,0xf1dab5,-s*t)
+    box(x,h+.51,z,.29,.96,.29,0xe2ddd4,-s*t)
     cyl(x,h+.99,z,.212,.08,0xb09364)
     ball(x,h+1.17,z,.145,.183,.145,0xd5a553)
    }

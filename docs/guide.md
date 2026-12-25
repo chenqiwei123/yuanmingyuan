@@ -2,6 +2,16 @@
 
 [返回项目首页](../README.md)　·　[在线试玩](https://chenqiwei123.github.io/yuanmingyuan/)　·　[下载离线版](https://chenqiwei123.github.io/yuanmingyuan/yuanmingyuan-offline.zip)
 
+## 人物与建筑近景
+
+在谐奇趣按 **O** 查看面部，拖动转到侧面可以看到耳坠、花簪和盘髻。按 **O** 恢复跟随视角。按 **M** 传送到海晏堂，沿池边向侧面走，再按 **V** 从石栏旁看窗框的凹进深度。设备运行吃力时，可在地址后加 `?lite` 关闭接触阴影与全屏调色，已有景点参数时追加 `&lite`。
+
+[游园人近景](gallery/portrait.jpg) · [海晏堂侧阳台](gallery/balcony.jpg) · [正大光明门窗](gallery/hall.jpg) · [静态工程试渲染](gallery/cycles.jpg)
+
+人物采用虚构的成年游园人形象。面部、眼睑、发束与簪饰分开建模。主角约有 10.8 万个三角面。路人在远景切换到较小的头部网格，并共用一套人物造型。眨眼、持灯、手指抓握和裙摆随步伐的摆动由游戏驱动。衣料使用程序形变，极端姿势下仍可能相交。
+
+海晏堂增加石窗套、侧阳台、卷叶浮雕、泉龛和柱头，中式殿宇增加筒瓦、瓦当、木柱和格扇。窗内的暗部和倒影由材质表现。地面、立面及树干使用扫描材质，植被采用网格和带透明边缘的叶片组合。建筑比例与材料颜色属于视觉推演。
+
 ## 花石与阶庭
 
 进入游戏，选择「启程寻迹」。从谐奇趣出发时，人物右前方有一盏橙色提灯。按 F 提起，按空格跳跃，走到空地后再按 F 放下。灯具是虚构的互动道具，抓握只对这些提灯生效。登舟时可以带着灯，不能跳跃或取放。传送、切换时代会让提灯归位。
@@ -26,19 +36,22 @@ M 打开三园全图，按分园筛选，点击图内地名或右侧列表即可
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python modeling/library.py
+blender --background --factory-startup --python-exit-code 1 --python modeling/portrait.py
 node modeling/snapshot.cjs
 blender --background --factory-startup --python-exit-code 1 --python modeling/scene.py
 ```
 
-- 生成的 `modeling/圆明三园·花石与阶庭.blend` 包含场地、园林、盛景、遗址、人物与船、水面、灯光和八个相机。默认相机面向海岳开襟。新增花石、海晏堂弧梯和海晏堂正面相机。[花石镜头试渲染](gallery/blender.png)。植株和山石使用关联的网格数据，可单独移动。编辑单株形状前可先令网格独立。按 F12 可渲染，树冠的透明贴图在渲染结果中显示。切换遗址时请隐藏“03 盛景”，同时显示“04 遗址”。可抓取的提灯、角色动作、喷泉动态、时代切换、天空与游戏逻辑由 WebGL 版实现。
-- `modeling/御园构件.blend` 单列角色衣饰、袖子、柱头、贝壳浮雕和三级喷水台的可编辑模型。游戏内角色的鞋、行走与衣摆由运行时代码补充。
-- 建模流程参考了 [Khazix0918 制作记录](https://x.com/Khazix0918/status/2133770464149623120)，采用独立构件、实例复用、分区显示、重复试渲染。没有使用原帖中的模型。
-- 重建会替换先前的同名输出和 `src/workshop.json`。请把手动修改过的工程另存。游戏与静态场景之间没有自动双向同步。
+- 生成的 `modeling/圆明三园·清晖.blend` 包含场地、园林、盛景、遗址、人物与船、水面、灯光和九个相机。默认相机面向海岳开襟。可切换到人物特写、花石、海晏堂弧梯和海晏堂正面相机。[花石镜头试渲染](gallery/blender.png)。植株和山石使用关联的网格数据，可单独移动。编辑单株形状前可先令网格独立。按 F12 可渲染，树冠的透明贴图在渲染结果中显示。切换遗址时请隐藏“03 盛景”，同时显示“04 遗址”。可抓取的提灯、角色动作、喷泉动态、时代切换、天空与游戏逻辑由 WebGL 版实现。
+- `modeling/清晖·游园人.blend` 包含当前主角的面部、发饰、衣服与鞋，另有隐藏的远景头发及面部网格。衣料纹样、指节收拢与步态由游戏实现。`modeling/御园构件.blend` 保留了早期人物原型、柱头、贝壳浮雕和三级喷水台。
+- [MakeHuman 官方 CC0 核心资产](https://static.makehumancommunity.org/about/license.html)提供头颈、眼部网格与纹理基础。`modeling/face.json` 是从 [MPFB 基础网格及成年女性形态](https://github.com/makehumancommunity/mpfb2/tree/master/src/mpfb/data)和 [MakeHuman 系统资产包](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip) 提取的头颈与眼部数据。皮肤图集仅保留头颈使用的区域。
+- [Poly Haven 的 CC0 材质](https://polyhaven.com/license)用于[石路](https://polyhaven.com/a/monastery_stone_floor)、[墙体](https://polyhaven.com/a/beige_wall_001)、[表面斑驳](https://polyhaven.com/a/rough_plaster_03)、[草地](https://polyhaven.com/a/aerial_grass_rock)、[树皮](https://polyhaven.com/a/bark_brown_02)和[木纹](https://polyhaven.com/a/wood_table_001)。这些通用材质用于表现质感，并非圆明园现场采样。
+- 建模流程参考了 [Khazix0918 制作记录](https://x.com/Khazix0918/status/2133770464149623120)，采用独立构件、实例复用、分区显示、重复试渲染。参照[演示视频](https://x.com/Khazix0918/status/2132275712455540912/video/1)中约第 9 秒和第 18 秒的水法与海晏堂立面。原帖视频、模型和音频均未打包。
+- 重建会替换先前的同名输出、`src/portrait.json` 和 `src/workshop.json`。请把手动修改过的工程另存。游戏与静态场景之间没有自动双向同步。
 
 
 ## 开始游园
 
-离线版解压后双击 **圆明园·水法遗梦.html**，用支持 WebGL 2 的桌面版 Chrome 或 Edge 打开。单个文件约 24.5 MB，包含模型生成程序、交互、六张清代图版和一张遗址照片，离线可用。只有点击外部资料链接时需要联网。建议开启浏览器图形加速。
+离线版解压后双击 **圆明园·水法遗梦.html**，用支持 WebGL 2 的桌面版 Chrome 或 Edge 打开。单个文件约 35.2 MB，包含模型生成程序、交互、六张清代图版和一张遗址照片，离线可用。只有点击外部资料链接时需要联网。建议开启浏览器图形加速。
 
 选择「启程寻迹」，接下画卷。按住 W 走到第一处金色标记，按 E 记录。随时点击左上角任务查看线索，或打开地图快速前往。没有声音。浏览器本地保存已完成章节和个人竞走纪录，重开时从当前章节起点继续。清理浏览器数据、更换浏览器或移动文件可能使存档不可用。
 
@@ -51,6 +64,7 @@ blender --background --factory-startup --python-exit-code 1 --python modeling/sc
 | E | 阅读、答题或切换当前任务要求的时代 |
 | Q、T | 切换盛景与遗址示意，切换晴昼与晚霞 |
 | V | 第三人称、第一人称、俯瞰 |
+| O | 人物特写，再按一次返回跟随 |
 | M、J | 查看地图、图录与史料 |
 | P | 保存无界面 JPEG 园景 |
 | Esc | 关闭窗口，或打开暂停菜单。可启动「莲灯竞走」或重开主线 |
@@ -93,15 +107,20 @@ Three.js 的 MIT 许可附在 HTML 末尾。源文件在 src，独立图片在 a
 
 ## 验证命令
 
-在项目目录用 PowerShell 运行以下命令，截图和检查数据会写入 qa/v3。动作测试通过键盘事件驱动实际的移动和碰撞逻辑，按固定时间步长采样。每段楼梯从下端开始，经踏步走到上平台再原路返回。逐景测试调用快速前往并切到固定取景角度，确认场景里已加载建筑、植物和附属构件，同时检查落点。图集用于对照外观。
+在项目目录用 PowerShell 运行以下命令，动作及细节检查写入 qa/v3，逐景与角色近景写入 qa/v4。动作测试通过键盘事件驱动实际的移动和碰撞逻辑，按固定时间步长采样。每段楼梯从下端开始，经踏步走到上平台再原路返回。逐景测试调用快速前往并切到固定取景角度，确认场景里已加载建筑、植物和附属构件，同时检查落点。图集用于对照外观。
 
 ```powershell
 node build.cjs --offline
 $env:OFFLINE = "1"
 node qa/check.cjs motion
 node qa/check.cjs survey
+node qa/showcase.cjs
 node qa/check.cjs detail
 node qa/check.cjs story
 node qa/check.cjs controls
 node qa/check.cjs traverse
 ```
+
+## 实机镜头
+
+先执行 `node qa/showcase.cjs film`，再运行 `blender --background --factory-startup --python-exit-code 1 --python modeling/showcase.py`。第一步按每秒 24 帧推进游戏，第二步将这 288 帧合成为 `qa/v4/游园实机.mp4`。成片共 12 秒，包含人物特写、提灯跳跃、海晏堂侧立面与正面四个镜头。固定步长取帧可重复检查动作，视频帧率不代表设备实际游玩帧率。

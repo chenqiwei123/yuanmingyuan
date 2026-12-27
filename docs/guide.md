@@ -118,8 +118,11 @@ node qa/showcase.cjs
 node qa/check.cjs detail
 node qa/check.cjs story
 node qa/check.cjs controls
+node qa/check.cjs immersion
 node qa/check.cjs traverse
 ```
+
+`immersion` 套件校验启程穿越题签、三位画中人对话与见闻存档、作揖/坐下/招手动作，以及放荷灯流程。
 
 ## 实机镜头
 

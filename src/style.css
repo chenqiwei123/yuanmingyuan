@@ -130,3 +130,21 @@ kbd{border:1px solid #e8d4ae94;border-radius:3px;padding:3px 7px;font:13px Georg
  .atlasWrap{height:auto;display:block}.atlasWrap #map{width:100%;height:auto}
  .atlasList{margin-top:10px;max-height:26vh}#locale{display:none}
 }
+
+/* 穿越转场：水墨晕开 + 年代题签 */
+#travelCard{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+#travelCard .tc-veil{position:absolute;inset:-20%;opacity:0;
+ background:radial-gradient(circle at 50% 48%,rgba(244,232,205,.96) 0%,rgba(214,201,171,.92) 34%,rgba(20,40,42,.98) 78%,#071719 100%)}
+#travelCard .tc-copy{position:relative;text-align:center;color:#2a2418;opacity:0;transform:translateY(18px) scale(.98)}
+#travelCard .tc-copy small{display:block;letter-spacing:.55em;font:14px "Microsoft YaHei";color:#7a5a2e;margin-bottom:18px;text-indent:.55em}
+#travelCard .tc-copy b{font:clamp(46px,7vw,92px)/1.1 var(--kai);letter-spacing:.16em;text-shadow:0 2px 24px rgba(255,246,220,.6)}
+#travelCard .tc-copy i{display:block;margin-top:20px;font:17px/1.8 var(--kai);color:#5d4a2c;font-style:normal;letter-spacing:.12em}
+#travelCard.show .tc-veil{animation:tcVeil 2.4s cubic-bezier(.4,0,.2,1) forwards}
+#travelCard.show .tc-copy{animation:tcCopy 2.4s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes tcVeil{0%{opacity:0;transform:scale(1.12)}18%{opacity:1;transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:scale(.98)}}
+@keyframes tcCopy{0%{opacity:0;transform:translateY(22px) scale(.985)}24%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){#travelCard.show .tc-veil,#travelCard.show .tc-copy{animation-duration:.01s}}
+
+/* 移动端礼仪动作按钮 */
+#extra .emote{font:15px var(--kai);color:#ffe6ad}
+@media(max-height:640px){#extra .circle{width:36px;height:36px;margin:3px 0;font-size:14px}#extra .walk svg{width:19px;height:19px}}

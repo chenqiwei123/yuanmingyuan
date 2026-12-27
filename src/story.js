@@ -24,7 +24,10 @@ export const sources=[
  ['园方资料 · 凤麟洲',site+'cgll/zyjd/qcy/201101/t20110105_231483.html'],
  ['园方资料 · 含经堂',site+'ymyyj/yj020/201012/t20101226_229503.html'],
  ['园方资料 · 狮子林',site+'cgll/zyjd/ccy/201101/t20110105_231491.html'],
- ['园方研究 · 如园延清堂',site+'xs/yjbg/202403/t20240328_4646527.html']
+ ['园方研究 · 如园延清堂',site+'xs/yjbg/202403/t20240328_4646527.html'],
+ ['中国人民大学清史研究所 · 大宫门与正大光明格局','http://iqh.ruc.edu.cn/old/qdhjylyjzx/xszl/ylfj/2d97c9a95a8442f7abf5b8e453d02fa3.htm'],
+ ['梦回圆明园 · 正大光明区域考古勘探报告','https://www.mhymy.com/dasl/12324.html'],
+ ['光明日报 · 对圆明园古建筑的再认识（海晏堂蓄水楼）','https://epaper.gmw.cn/gmrb/html/2020-11/07/nw.D110000gmrb_20201107_1-10.htm']
 ]
 export const plates=[
  ['谐奇趣南面','xie','South_façade_of_the_Palace_of_Harmonious_Delights_(Xieqiqu_nanmian)_(CBL_C_1608).jpg'],

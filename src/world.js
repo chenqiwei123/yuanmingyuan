@@ -7,6 +7,7 @@ import {detailing} from './details.js'
 import {layout,terrain} from './park.js'
 import {gardens} from './gardens.js'
 import {basin,waterworks} from './water.js'
+import {waterfowl} from './wildlife.js'
 import {model,carved} from './workshop.js'
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
@@ -371,6 +372,9 @@ export function build(scene,renderer){
    bed(s*10.76,18.65,s+1,11)
    bed(s*10.99,21.4,1,9)
   }
+  // 南入口两侧的守门狮与门海，强化弧廊围合的仪式感（纯视觉，不挡游览路径）。
+  detail.lion(-5.7,26.4,.95);detail.lion(5.7,26.4,.95)
+  detail.vat(-12.8,9.9,.82);detail.vat(12.8,9.9,.82)
   pool(0,15,6.4,4.4)
   stamp(model('cascade'),0,0,15,1,1,1,0xffffff,0,0,0,carved)
   for(let i=0;i<16;i++){
@@ -452,6 +456,7 @@ export function build(scene,renderer){
    scholar(19*s,1.2,19.35,1.66,2.13,1.4,s*.96)
    stone(18*s,.31,19,.73,.6,.82,0xbeb8a9)
    reed(18.1*s,19.71,1.36);reed(19.94*s,19.5,1.61)
+   detail.vat(s*12.2,24.1,.8)
   }
   box(0,2.81,8.13,4.69,5.62,3.77,trim)
   // Carved frontispiece and stone-lined niche below the west landing.
@@ -664,6 +669,8 @@ export function build(scene,renderer){
   })
   block(0,40,18,3)
   for(let s of [-1,1]){detail.guard(s*9.37,37.71,.92);bed(s*10.31,39.2,2,12);bed(s*12.49,39,1,8)}
+  // 观水法石屏前的一对石狮，分列御道两侧。
+  detail.lion(-7.7,33.4,.84);detail.lion(7.7,33.4,.84)
  })
  // Lakeside buildings
  function pavilion(w,y,h,open=true,double=true){
@@ -738,6 +745,7 @@ export function build(scene,renderer){
    local(0,27,0,()=>hip(8,3,6,1.8,roof,.56))
    sign('海岳开襟',0,5.48,27.34,3.1,.93)
   })
+  for(const k of [-1,1])detail.vat(k*9.4,11.6,.8,1.085)
   group=ruins;floorRuins(17,17);group=common
  })
  local(-38,26,0,()=>pavilion(6,0,3.6))
@@ -879,6 +887,7 @@ export function build(scene,renderer){
  `).replace('blendOverlay( base.rgb, color )','mix(vec3(.025,.168,.152),base.rgb*vec3(.83,.94,.92),clamp(.68+w*.16,.32,.8))+glint*.7')
  scene.add(lake)
  const hydraulics=waterworks(ancient,pools,jets,lake)
+ const wildlife=waterfowl(scene)
  const sky=new T.Mesh(new T.SphereGeometry(470,36,22),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
  uniforms:{cloud:{value:shimmer},time:{value:0},dusk:{value:0}},
@@ -934,7 +943,8 @@ export function build(scene,renderer){
    sun.position.set(x+aim.x-68,101,z+aim.z+88);sun.target.position.set(x+aim.x,0,z+aim.z);renderer.shadowMap.needsUpdate=true
   }
   hydraulics.update(t,camera)
+  wildlife.update(t,camera)
  }
  ground.finish()
- return {ancient,ruins,furnishings,ground,blocks,maze,trees,tick,light,lake,plan}
+ return {ancient,ruins,furnishings,ground,blocks,maze,trees,tick,light,lake,wildlife,plan}
 }

@@ -13,5 +13,28 @@ if(process.argv.includes('--pages')){
 }
 if(process.argv.includes('--offline')){
  let refs=files.map(f=>{let b=fs.readFileSync('assets/'+f+'.jpg');if(b.readUInt16BE(b.length-2)!==0xffd9) throw Error('Invalid image '+f);return 'data:image/jpeg;base64,'+b.toString('base64')})
- fs.writeFileSync('圆明园·水法遗梦.html',html.replace('window.plates=null',()=> 'window.plates='+JSON.stringify(refs)))
+ let offlineHtml=html.replace('window.plates=null',()=> 'window.plates='+JSON.stringify(refs))
+ const heroPath='assets/avatar/hero-rigged.glb'
+ // The current auto-rigged high-poly hero is experimental and visually
+ // mismatched with the stylized scene. Only inline it for explicit builds.
+ if(process.argv.includes('--with-hero')&&fs.existsSync(heroPath)){
+  const hero=fs.readFileSync(heroPath)
+  if(hero.toString('ascii',0,4)!=='glTF')throw Error('Invalid hero GLB magic')
+  const heroURL='data:model/gltf-binary;base64,'+hero.toString('base64')
+  offlineHtml=offlineHtml.replace('window.HERO_GLB=null',()=> 'window.HERO_GLB='+JSON.stringify(heroURL))
+  console.log('Inlined hero GLB:',(hero.length/1048576).toFixed(1)+' MB')
+ }
+ const modernModels=[
+  ['window.MODERN_GIRL_GLB=null','assets/avatar/uniform-girl.glb','现代女性角色'],
+  ['window.MODERN_MAN_GLB=null','assets/avatar/coat-man.glb','现代男性角色']
+ ]
+ for(const [placeholder,modelPath,label] of modernModels){
+  if(!fs.existsSync(modelPath))continue
+  const model=fs.readFileSync(modelPath)
+  if(model.toString('ascii',0,4)!=='glTF')throw Error('Invalid GLB magic: '+modelPath)
+  const modelURL='data:model/gltf-binary;base64,'+model.toString('base64')
+  offlineHtml=offlineHtml.replace(placeholder,()=>placeholder.split('=')[0]+'='+JSON.stringify(modelURL))
+  console.log('Inlined '+label+':',(model.length/1048576).toFixed(1)+' MB')
+ }
+ fs.writeFileSync('圆明园·水法遗梦.html',offlineHtml)
 }

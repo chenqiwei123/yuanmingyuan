@@ -173,5 +173,52 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
   }
   if(horse)for(let j=0;j<6;j++)ball(0,2.6-j*.084,-.06-j*.052,.083,.143,.108,black)
  }
- return {guard,ceramics,burner,screen,courtDetail,zodiac}
+ // 守门铜狮 / 石狮：须弥座、蹲踞身躯、鬃毛卷涡与爪下绣球。纯视觉小品，不写碰撞体。
+ function lion(x,z,s=1,gilded=false,y=0){
+  const body=gilded?0xc79a45:0xd9d2c2, trimC=gilded?0x8a6420:0x9a9384, dark=0x33291d
+  local(x,z,0,()=>{
+   ao(0,0,1.9*s,1.9*s,.02)
+   box(0,.1*s,0,1.24*s,.2*s,1.24*s,trimC)
+   box(0,.27*s,0,1.06*s,.16*s,1.06*s,body)
+   box(0,.43*s,0,.9*s,.16*s,.9*s,trimC)
+   ball(0,.78*s,-.14*s,.43*s,.42*s,.52*s,body)
+   ball(0,1.06*s,.07*s,.34*s,.47*s,.33*s,body)
+   ball(0,1.27*s,.13*s,.39*s,.39*s,.33*s,trimC)
+   for(let i=0;i<13;i++){
+    const a=i*PI*2/13
+    ball(cos(a)*.3*s,(1.4+sin(a)*.3)*s,.12*s,.1*s,.1*s,.09*s,trimC)
+   }
+   ball(0,1.44*s,.22*s,.31*s,.31*s,.27*s,trimC)
+   ball(0,1.43*s,.28*s,.27*s,.27*s,.25*s,body)
+   ball(0,1.35*s,.49*s,.19*s,.13*s,.14*s,body)
+   box(0,1.3*s,.585*s,.17*s,.05*s,.05*s,dark)
+   ball(0,1.41*s,.6*s,.055*s,.042*s,.04*s,dark)
+   for(const k of [-1,1]){
+    ball(k*.21*s,1.66*s,.2*s,.06*s,.075*s,.05*s,trimC)
+    ball(k*.12*s,1.5*s,.49*s,.04*s,.034*s,.03*s,trimC)
+    ball(k*.115*s,1.47*s,.5*s,.03*s,.03*s,.026*s,dark)
+    box(k*.17*s,.74*s,.31*s,.14*s,.52*s,.16*s,body)
+    ball(k*.17*s,.47*s,.38*s,.17*s,.1*s,.21*s,trimC)
+   }
+   beam(0,.95*s,-.5*s,.05*s,1.12*s,-.62*s,.07*s,trimC)
+   if(gilded)ball(.23*s,.52*s,.44*s,.17*s,.17*s,.17*s,trimC)
+   else ball(-.22*s,.53*s,.44*s,.14*s,.1*s,.17*s,body)
+  },y)
+ }
+ // 门海：殿前储水防火的大铜缸 / 陶缸，宽口鼓腹、铺首耳与水面。
+ function vat(x,z,s=1,y=0){
+  const bronze=0x6f5740, rim=0x9a7a48, water=0x27413e
+  local(x,z,0,()=>{
+   ao(0,0,1.8*s,1.8*s,.02)
+   box(0,.1*s,0,1.02*s,.2*s,1.02*s,0x8f887a)
+   turned('menhai',[[.4,0],[.49,.08],[.6,.22],[.7,.46],[.73,.63],[.69,.73],[.78,.77],[.78,.85],[.67,.88]],0,.18*s,0,s,bronze,.05)
+   cyl(0,.99*s,0,.63*s,.03*s,water,1,32)
+   cyl(0,1.045*s,0,.7*s,.07*s,rim,1,32)
+   for(const k of [-1,1]){
+    beam(k*.68*s,.78*s,0,k*.88*s,.86*s,0,.05*s,rim)
+    ball(k*.7*s,.6*s,.02*s,.09*s,.12*s,.06*s,rim)
+   }
+  },y)
+ }
+ return {guard,ceramics,burner,screen,courtDetail,zodiac,lion,vat}
 }

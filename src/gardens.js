@@ -141,6 +141,11 @@ export function gardens(plan,kit){
    rail(k*8,6.5,8,.88)
    block(k*8,6.5,8,.21,1.81)
   }
+  // 正大光明前月台面阔十二丈有余，列铜缸与石座陈设（《同治重修圆明园史料》做法）。
+  if(p.name==='正大光明')for(const k of [-1,1]){
+   detail.vat(k*9.7,4.7,.92,.875)
+   cyl(k*7.4,.875+.13,4.9,.62,.26,stoneColor,1,24)
+  }
   if(['九洲清晏','如园','长春仙馆','正觉寺'].includes(p.name))for(let k of [-1,1]){
    local(k*(imperial?14.74:11.31),-3,0,()=>{
     box(0,3.16,0,5.07,.39,2.08,blue)
@@ -209,7 +214,15 @@ export function gardens(plan,kit){
    }
    switch(type){
     case 'imperial':case 'court':case 'temple':court(p,type!=='court'||name==='正大光明');break
-    case 'gate':hall(5,7.8,5.1,0xca913e,true,true,name);for(let k of [-1,1]){block(16*k,0,14,.9,3.98);box(16*k,1.83,0,14,3.65,.9,red);box(k*16,3.8,0,14.56,.5,1.61,slate)}break
+    case 'gate':hall(5,7.8,5.1,0xca913e,true,true,name);for(let k of [-1,1]){block(16*k,0,14,.9,3.98);box(16*k,1.83,0,14,3.65,.9,red);box(k*16,3.8,0,14.56,.5,1.61,slate)}
+     if(name==='大宫门'){
+      // 乾隆二十八年（1763）大宫门前改设镀金大铜狮一对，下承石雕巨座。
+      detail.lion(-5.8,6.5,1.22,true);detail.lion(5.8,6.5,1.22,true)
+      detail.vat(-9.6,5.4,.92);detail.vat(9.6,5.4,.92)
+     }else{
+      detail.lion(-5.4,6.2,.92,false);detail.lion(5.4,6.2,.92,false)
+     }
+     break
     case 'wind':
      for(let j=0;j<4;j++)local(0,0,j*PI/2,()=>{lowWing(0,-6,PI/2,12);lowWing(7.35,-10,0,10.5)})
      sign(name,0,3.11,12.68,3.63,.84);break

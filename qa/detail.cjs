@@ -34,6 +34,6 @@ module.exports=async({p,fs})=>{
    w.view(...v)
    return w.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1]
   },[name,view])
-  fs.writeFileSync('qa/v3/'+name+'.jpg',Buffer.from(data,'base64'));console.log(name)
+  fs.writeFileSync('qa/v5/'+name+'.jpg',Buffer.from(data,'base64'));console.log(name)
  }
 }

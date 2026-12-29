@@ -8,7 +8,7 @@ export const parcels=[
 export const places=[
  [0,'大宫门',-571,438,'gate','从南侧进入宫廷区。向北是御园的前朝中轴。'],
  [0,'正大光明',-571,408,'court','处理政务和举行典礼的正殿。沿中轴往北，越过前湖便是寝宫区。'],
- [0,'九洲清晏',-571,357,'imperial','前湖与后湖之间的寝宫区。主轴南北相贯，两翼展开庭院。'],
+ [0,'九洲清晏',-571,357,'imperial','从前湖往北，依次是圆明园殿、奉三无私殿和九洲清晏殿。沿侧院走，留意原木色的中殿和后殿的红柱绿门。'],
  [0,'上下天光',-565,229,'tower','在后湖北岸回望湖面和对岸的九洲清晏。'],
  [0,'杏花春馆',-646,251,'orchard','后湖西北角的园林以田园风物见长。这里用成片春花提示其意境。'],
  [0,'万方安和',-703,249,'wind','从上空看，四翼各折向一侧。建筑四面临水，旧称万字房。'],
@@ -18,14 +18,14 @@ export const places=[
  [0,'碧桐书院',-477,208,'court','临水书院，穿过树荫可以回望后湖一带。'],
  [0,'武陵春色',-712,172,'orchard','以桃源为意境的水边园景。沿溪岸寻访花木与小亭。'],
  [0,'水木明瑟',-673,79,'tower','水边楼阁与树林相映。穿过这片水网可往北部园景。'],
- [0,'澹泊宁静',-731,107,'cross','俗称田字房，方形平面中分出四处小院。切换俯瞰观察布局。'],
+ [0,'澹泊宁静',-731,107,'cross','田字房有三十三间，围出四处天井。台基和开间参考考古发掘，屋顶与门窗按同类建筑推测。绕到北面可以看到稻田。'],
  [0,'北远山村',-446,-49,'village','北部田园风景。低矮院落与开阔田畴构成另一种御园景色。'],
  [0,'西峰秀色',-466,65,'rocks','从山石间的庭院出发，可以前往东边的福海。'],
  [0,'方壶胜境',-255,1,'fairy','福海东北湾的北岸。三座重檐亭以白石台基伸向水面，取仙山之意。'],
  [0,'蓬岛瑶台',-292,144,'isles','福海中央的三座小岛。泛舟一周，可以从不同角度看一池三山。'],
  [0,'平湖秋月',-383,66,'tower','福海西北一带的临湖楼台。面向开阔的湖水，试试切换暮色。'],
  [0,'别有洞天',-205,255,'rocks','福海东南角的园中园，沿水路向东可到长春园。'],
- [0,'曲院风荷',-452,317,'lotus','荷池与桥廊相映。水面和曲折的岸线把院落分隔开来。'],
+ [0,'曲院风荷',-452,317,'lotus','参考《圆明园四十景图咏》，九孔石桥横跨荷池。沿桥面走到两岸，回望北边的庭院。'],
  [1,'含经堂',32,165,'imperial','长春园中心的大型建筑群。乾隆时期添建淳化轩，回廊曾嵌刻石帖。'],
  [1,'狮子林',145,54,'rocks','长春园东北部的园中园。这里用叠石和曲折通路表现江南园林意趣。'],
  [1,'如园',151,251,'court','写仿南京瞻园的园中园，以水池、厅堂和叠山组织空间。'],
@@ -84,7 +84,7 @@ export function layout(){
  mask.fillRect(-138,32,289,129)
  mask.clearRect(-134,-88,268,120)
  mask.fillStyle='#000'
- const islands=[[-38,97,31,31],[-316,138,8,7],[-268,149,7,9],[-70,378,13,11],[-7,373,12,12],[-218,586,20,12],[-622,289,8,21],[-524,308,11,21],[-324,1,9,5],[-315,272,26,6]]
+ const islands=[[-571,338,28,25],[-38,97,31,31],[-316,138,8,7],[-268,149,7,9],[-70,378,13,11],[-7,373,12,12],[-218,586,20,12],[-622,289,8,21],[-524,308,11,21],[-324,1,9,5],[-315,272,26,6]]
  for(let p of islands)water(...p)
  for(let {x,z,type} of places){
   let [a,b]=({isles:[16,15],island:[12,12],twin:[19,17],wind:[20,21],imperial:[40,23],court:[32,24],fairy:[46,10],autumn:[24,35]})[type]||[22,20]
@@ -96,6 +96,12 @@ export function layout(){
  water(-252,23,53,12)
  mask.fillStyle='black'
  for(let j=-1;j<=1;j++)mask.fillRect(-261+j*18,-6,12,23-4*Math.abs(j))
+ // The lotus pond spans both sides of the bridge. Bank shelves support its ends.
+ mask.fillStyle='white'
+ water(-453,341,24.2,14.4)
+ mask.fillStyle='black'
+ for(const s of [-1,1])water(-453+s*29,337,6.6,11)
+ mask.fillRect(-751,73,40,58)
  const roadList=[
  'M-570 451 L-571 353 Q-525 336 -507 294 L-478 207 Q-414 183 -431 95 L-455 59 Q-424 3 -383 21 Q-303 -36 -224 7 L-173 -2 Q-167 144 -146 263 L-74 275 L82 279 L139 235 L128 145 L169 70 L124 24',
  'M-781 422 Q-713 387 -640 412 L-575 413 Q-504 410 -433 388 L-423 267 Q-431 94 -444 68 Q-503 1 -563 34 L-674 73 L-791 59 L-821 79 Q-786 216 -784 415',
@@ -131,7 +137,10 @@ export function layout(){
  atlas.fillStyle='#865138';atlas.strokeStyle='#714833'
  for(let p of places){
   atlas.save();atlas.translate(p.x,p.z)
-  if(p.type==='wind')for(let i=0;i<4;i++){atlas.rotate(Math.PI/2);atlas.fillRect(-2,-12,4,12);atlas.fillRect(0,-12,11,4)}
+  if(p.name==='九洲清晏'){
+   for(let z of [0,-15,-30])atlas.fillRect(-8,z-4,16,8)
+   for(let k of [-1,1])atlas.fillRect(k*21-3,-2,6,10)
+  }else if(p.type==='wind')for(let i=0;i<4;i++){atlas.rotate(Math.PI/2);atlas.fillRect(-2,-12,4,12);atlas.fillRect(0,-12,11,4)}
   else{
    atlas.fillRect(-7,-3,14,6)
    if(['imperial','court','temple','fairy'].includes(p.type))for(let k of [-1,1]){
@@ -140,9 +149,9 @@ export function layout(){
   }
   atlas.restore()
  }
- for(let [x,z,b,d] of [[-91,-18,46,11],[3,-15,13,41],[87,-46,34,13],[87,-21,16,2],[87,19,18,2],[-38,97,15,15]])atlas.fillRect(x-b/2,z-d/2,b,d)
+ for(let [x,z,b,d] of [[-91,-18,31,11],[-110,0,8,8],[-72,0,8,8],[-38,77,11,5],[-38,117,11,5],[3,-15,13,41],[87,-46,34,13],[87,-21,16,2],[87,19,18,2],[-38,97,15,15]])atlas.fillRect(x-b/2,z-d/2,b,d)
  for(let r=8;r<=20;r+=4)atlas.strokeRect(-91-r,-55-r,2*r,2*r)
- for(let [x,z,b,d] of [[-91,-3,6,4],[-15,-15,8,6],[87,-12,7,5],[71,-1,4,4],[103,-1,4,4]]){atlas.fillStyle='#3f7c84';ellipse(atlas,x,z,b,d)}
+ for(let [x,z,b,d] of [[-91,-1.1,8.39,5.94],[-91,-27.3,2.86,2.35],[-15,-15,8,6],[87,-12,7,5],[71,-1,4,4],[103,-1,4,4]]){atlas.fillStyle='#3f7c84';ellipse(atlas,x,z,b,d)}
  return {wet,path,atlas:atlas.canvas,boundary,offset}
 }
 
@@ -150,12 +159,13 @@ export function layout(){
 export const bridges=[
  [-571,383,27,0],[-292,144,20,Math.PI/2],[-304,142,27,Math.PI/2],[-276,147,26,Math.PI/2],
  [-18,374,29,Math.PI/2],[-60,377,27,Math.PI/2],[-77,493,33,0],
- [-453,330,47,Math.PI/2],[-151,354,28,0],[-91,192,31,Math.PI/2]
+ [-453,337,47,Math.PI/2],[-151,354,28,0],[-91,192,31,Math.PI/2]
 ].filter((_,i)=>i!==1)
+export const bridgeProfile=(along,len)=>.17+1.35*(1-(2*along/len)**2)
 export function bridgeY(x,z){
  for(let [X,Z,len,a] of bridges){
   let along=a?x-X:z-Z,across=a?z-Z:x-X
-  if(Math.abs(along)<len/2&&Math.abs(across)<2.7)return .17+1.35*(1-(2*along/len)**2)
+  if(Math.abs(along)<len/2&&Math.abs(across)<2.7)return bridgeProfile(along,len)
  }
  return 0
 }
@@ -175,6 +185,10 @@ export function terrain(T,scene,plan,turf){
    let isWater=inMap&&wet(x,z),nearShore=!isWater&&inMap&&(wet(x-2,z)||wet(x+2,z)||wet(x,z-2)||wet(x,z+2))
    let distance=regionAt(x,z)
    let y=isWater?-1.39:0
+   if(inMap&&x< -148&&(nearShore||isWater)){
+    const wetNeighbours=Number(wet(x+2,z))+Number(wet(x-2,z))+Number(wet(x,z+2))+Number(wet(x,z-2))
+    y=.01-.299*wetNeighbours-(isWater?.244:0)
+   }
    if(distance<0&&!isWater)y=Math.max(0,Math.min(1,Math.max(-x-879,x-225,z-690,-z-120)/56))*(11+6*Math.sin(x*.029)+3*Math.cos(z*.061))
    let shade=.93+.063*Math.sin(x*.29+Math.cos(z*.22))+.067*Math.cos(z*.27+x*.049)
    let c=isWater?0x687b64:nearShore?0xb6aa83:inMap&&path(x,z)?0xdfc795:0xdbe8ce

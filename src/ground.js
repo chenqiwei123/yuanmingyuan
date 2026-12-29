@@ -1,3 +1,4 @@
+import {petal} from './water.js'
 // Local tread footprints are registered while building the matching stonework.
 // Index both raised ground and obstacles to avoid scanning the entire park per substep.
 export function footways(at,current,blocks){
@@ -46,6 +47,11 @@ export function footways(at,current,blocks){
  function hit(x,z,b=.29,y=0){
   for(const o of cells.get(key(x,z))||empty){
    if(!o.h||!o.group.visible||o.h<=y)continue
+   if(o.lobes){
+    const dx=(x-o.x)/(o.rx+b),dz=(z-o.z)/(o.rz+b)
+    if(Math.hypot(dx,dz)<petal(Math.atan2(dx,dz),o.lobes))return true
+    continue
+   }
    if(o.ellipse?((x-o.x)/(o.rx+b))**2+((z-o.z)/(o.rz+b))**2<1:Math.abs(x-o.x)<o.rx+b&&Math.abs(z-o.z)<o.rz+b)return true
   }
   return false
@@ -55,16 +61,16 @@ export function footways(at,current,blocks){
 
 // Curved treads are annular sectors. Separate cap mouldings follow both arcs.
 export function sweepingStairs(T,kit,s){
- const {ground,box,beam,ball,cyl,block,stamp}=kit
+ const {ground,box,beam,ball,cyl,block,stamp,jet,stone}=kit
  const x0=s*2.35,z0=17.55,r=9,width=3,n=30,H=5.86
- const pos=[],idx=[],colors=[],tone=new T.Color()
+ const pos=[],idx=[],tex=[],colors=[],tone=new T.Color()
  function point(t,r,h){return [x0+s*r*Math.sin(t),h,z0-r*Math.cos(t)]}
  function slab(t,u,a,b,y,h,c){
   const corners=[point(t,a,y),point(u,a,y),point(u,b,y),point(t,b,y),point(t,a,h),point(u,a,h),point(u,b,h),point(t,b,h)]
   for(const face of [[4,5,6,7],[1,0,3,2],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){
    const k=pos.length/3
    tone.setHex(c)
-   for(let i of face){pos.push(...corners[i]);colors.push(tone.r,tone.g,tone.b)}
+   for(let i of face){const [X,Y,Z]=corners[i];tex.push((s*X+Z)/3.4,Y/3+(Z-s*X)*.19);pos.push(...corners[i]);colors.push(tone.r,tone.g,tone.b)}
    if(s>0)idx.push(k,k+2,k+1,k,k+3,k+2)
    else idx.push(k,k+1,k+2,k,k+2,k+3)
   }
@@ -74,6 +80,13 @@ export function sweepingStairs(T,kit,s){
   let t=i*Math.PI/(2*n),u=(i+1)*Math.PI/(2*n),h=H*(1-i/n)
   slab(t,u,7.5,10.5,0,h-.072,i%2?0xd7d1c7:0xd6d0c4)
   slab(t,u+.002,7.47,10.53,h-.072,h,0xf3eee5)
+  // Stone courses extend around the concave face and follow the treads.
+  for(let j=0;j<(h-.18)/.537;j++){
+   const y=j*.537
+   slab(t+.0009,u-.0009,7.442,7.502,y,Math.min(y+.519,h-.103),
+    [0xd0c7b9,0xe3d8c7,0xdad2c5,0xe5dbcf][(i*17+j*7)%4])
+  }
+  if(h>.43)slab(t,u,7.351,7.494,.14,.351,0xaca293)
   for(let edge of [7.57,10.43]){
    slab(t,u,edge-.12,edge+.12,h,h+.16,0xb0a89d)
    let [x,,z]=point((t+u)/2,edge,h)
@@ -84,12 +97,20 @@ export function sweepingStairs(T,kit,s){
    if(i%5===0||i===n-1){
     box(x,h+.51,z,.29,.96,.29,0xe2ddd4,-s*t)
     cyl(x,h+.99,z,.212,.08,0xb09364)
-    ball(x,h+1.17,z,.145,.183,.145,0xd5a553)
+    if(edge<9){
+     cyl(x,h+1.082,z,.107,.129,0xcfc4af,2.08,24)
+     cyl(x,h+1.158,z,.241,.057,0xf3e6ce,1,26)
+     cyl(x,h+1.192,z,.217,.027,0x637e78,1,26)
+     jet(x,h+1.21,z,x+.107*s,h+1.214,z+.06,.386)
+    }else ball(x,h+1.17,z,.145,.183,.145,0xd5a553)
    }
   }
  }
  const g=new T.BufferGeometry()
  g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
- stamp(g,0,0,0,1,1,1,0xffffff,0,0,0,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
+ g.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
+ const finish=stone.clone()
+ finish.vertexColors=true;finish.onBeforeCompile=stone.onBeforeCompile
+ stamp(g,0,0,0,1,1,1,0xffffff,0,0,0,finish)
 }

@@ -1,10 +1,14 @@
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
+import skies from '../assets/surfaces/kloppenheim_06_puresky_2k.hdr'
+import {groves} from './grove.js'
+import {westCourt,carp} from './western.js'
 import {masonry,tileRows} from './masonry.js'
 import {finishes,canopy} from './surfaces.js'
 import {craft} from './craft.js'
 import {planting} from './flora.js'
 import {footways,sweepingStairs} from './ground.js'
 import {detailing} from './details.js'
-import {layout,terrain} from './park.js'
+import {layout,terrain,places} from './park.js'
 import {gardens} from './gardens.js'
 import {basin,waterworks} from './water.js'
 import {model,carved} from './workshop.js'
@@ -209,17 +213,40 @@ export function build(scene,renderer){
  }
  function palace(n,w,d,h,floors,name,style){
   let width=n*w
+  const sea=name==='海晏堂'
+  // A projecting centre and end pavilions, recessed intermediate bays.
+  const offset=i=>sea&&((i>=2&&i<4)||(i>=7&&i<9))?-1.175:0
   block(0,0,width+.9,d+1,h+3);ao(0,0,width*1.65,d*2)
-  box(0,h*.5,0,width,h,d,style==1?0xc4bbb0:0xcec6b6)
-  for(let f=0;f<=floors;f++){
-   let y=f*h/floors
-   box(0,y+.14,0,width+.78,.28,d+.78,lit);box(0,y-.13,0,width+.43,.26,d+.43,trim)
-   box(0,y-.38,0,width+.64,.16,d+.64,white)
+  function mass(cx,len,t){
+   box(cx,h*.5,t/2,len,h,d+t,sea?0xc4b9a7:0xcfc5b7)
+   for(let f=0;f<=floors;f++){
+    const y=f*h/floors
+    for(let [dy,high,b,c] of [[.14,.28,.78,lit],[-.13,.26,.43,trim],[-.38,.16,.64,white]]){
+     box(cx,y+dy,t/2,len+.012,high,d+t+b,c)
+    }
+   }
+  }
+  if(!sea)mass(0,width,0)
+  else{
+   for(let [a,b] of [[0,2],[2,4],[4,7],[7,9],[9,11]])mass(((a+b)/2-5.5)*w,(b-a)*w,offset(a))
+   for(let s of [-1,1]){
+    for(let col of [1.5,3.5]){
+     const x=s*w*col
+     for(let f=0;f<2;f++){
+      const y=f*h*.5+.3
+      for(let k=0;k<3;k++){
+       const z=d*.5-.273-k*.406
+       cyl(x,y+2.476,z,.143,4.928,white,.926,16)
+       stamp(model('capital'),x,y+4.654,z,.137,.24,.134,0xffffff,0,0,0,carved)
+      }
+     }
+    }
+   }
   }
   for(let j=0;j<4;j++)local(0,0,j*pi/2,()=>{
-   let l=j%2?d:width,z=(j%2?width:d)/2,k=j%2?Math.round(d/w):n
+   let l=j%2?d:width,plane=(j%2?width:d)/2,k=j%2?Math.round(d/w):n
    for(let i=0;i<=k;i++){
-    let x=l*(i/k-.5)
+    const x=l*(i/k-.5),z=plane+(j===0?Math.max(offset(i),offset(i-1)):0),face=plane+(j===0?offset(i):0)
     if(name==='海晏堂'&&![5,6].includes(i)){
      box(x,h*.5,z+.112,.63,h-.29,.26,0xb9b0a6)
      const courses=Math.floor(h/.533)
@@ -239,18 +266,27 @@ export function build(scene,renderer){
      if(name!=='海晏堂')for(let k=-1;k<=1;k++)box(x+k*.156,h*.49,z+.554,.047,h-2.2,.05,0xfff4db)
      for(let s of [-1,1])curl(x+s*.29,h-.97,z+.58,.21,s)
      if(i<k){
-      for(let q=0;q<9;q++)box(x+l/k*(q+.5)/9,h-.37,z+.37,.17,.25,.22,lit)
+      for(let q=0;q<9;q++)box(x+l/k*(q+.5)/9,h-.37,face+.37,.17,.25,.22,lit)
       if(floors===2){
        let m=x+l/k/2
-       box(m,h*.5-.43,z+.1,l/k-.82,.56,.22,trim)
-       rosette(m,h*.5-.43,z+.31,.482,.34)
-       for(let s of [-1,1])box(m+s*.96,h*.5-.42,z+.29,1,.08,.1,lit)
+       box(m,h*.5-.43,face+.1,l/k-.82,.56,.22,trim)
+       rosette(m,h*.5-.43,face+.31,.482,.34)
+       for(let s of [-1,1])box(m+s*.96,h*.5-.42,face+.29,1,.08,.1,lit)
       }
      }
     }
     if(i<k)for(let f=0;f<floors;f++){
      if(j===0&&name==='海晏堂'&&i===5)continue
-     bay(x+l/k/2,.27+h*f/floors,z,l/k,h/floors-.55,f>0||floors===1,j===0&&name==='海晏堂'&&f===1&&(i===1||i===9))
+     const arched=sea&&j===0&&face<plane&&f===1
+     bay(x+l/k/2,.27+h*f/floors,face,l/k,h/floors-.55,!arched&&(f>0||floors===1),j===0&&sea&&f===1&&(i===1||i===9))
+     if(arched){
+      const cx=x+l/k/2
+      for(let k=0;k<=22;k++){
+       const a=k*pi/22
+       box(cx+1.386*cos(a),h-1.116+.735*sin(a),face+.517,.217,.159,.256,lit,0,0,Math.atan2(-.735*cos(a),1.386*sin(a)))
+      }
+      rosette(cx,h-.821,face+.593,.324,.27)
+     }
     }
    }
   })
@@ -291,7 +327,7 @@ export function build(scene,renderer){
    ball(0,h+.33,d*.5+.47,1.88,1.88,.28,white)
    ball(0,h+.6,d*.5+.75,1.03,1.03,.12,trim)
    for(let i=0;i<12;i++)ball(.71*cos(i*pi/6),h+.6+.71*sin(i*pi/6),d*.5+.93,.16,.36,.09,lit,0,0,i*pi/6-pi/2)
-  }else hip(width+1.15,d+1.22,h+.37,name==='海晏堂'?1.56:2.65,style==2?0x326568:roof,.45)
+  }else hip(26.17,d+.78,h+.34,1.847,0x365b5e,.97)
   if(name)stamp(model('shell'),0,h+.16,d*.5+.81,1.43,1.69,1.37,0xffffff,0,0,0,carved)
   if(name)sign(name,0,h-.654,d/2+1.045,2.87,.757)
  }
@@ -311,19 +347,19 @@ export function build(scene,renderer){
    if(i%3===1)stamp(cylinder(10),x,1,d/2+1,.42,3,.42,white,.2,.44,1.34)
   }
  }
- function jet(x,y,z,X,Y,Z,h){
-  jets.push([at(x,y,z),at(X,Y,Z),h])
+ function jet(x,y,z,X,Y,Z,h,slot=-1){
+  jets.push([at(x,y,z),at(X,Y,Z),h,slot])
  }
- function pool(x,z,w,d){
+ function pool(x,z,w,d,lobes=0){
   const p=at(x,0,z),swap=Math.abs(base.elements[0])<.5
   let W=swap?d:w,D=swap?w:d
-  basin(group,W,D,p.x,p.z);pools.push([p.x,p.z,W,D])
-  blocks.push({x:p.x,z:p.z,rx:W+.11,rz:D+.11,h:.64,ellipse:true,group})
+  basin(group,W,D,p.x,p.z,lobes);pools.push([p.x,p.z,W,D,lobes])
+  blocks.push({x:p.x,z:p.z,rx:W+.11,rz:D+.11,h:.64,ellipse:true,lobes,group})
   ao(x,z,2.65*w,2.65*d)
  }
  const {stone,bed,reed,flower,topiary,lotus,scholar}=planting({texture,stamp,block,ao,box,beam,ball,cyl,local})
  const detail=craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,frieze,hang,hip,sign})
- const furnishings=['分层贝壳泉、八角亭与芍药','八方亭、莲灯与石灯','兽首、弧梯、盆景与花石','鹿犬铜雕、塔泉与石栏','石屏浮雕、花坛与石灯','牌楼、方亭、盆花与荷池']
+ const furnishings=['海棠池、弧廊与八角楼','八方亭、莲灯与石灯','铜首石身水钟、弧梯与蚌壳泉','鹿犬铜雕、塔泉与石栏','石屏浮雕、花坛与石灯','牌楼、重檐配殿与白皮松']
  function sprays(x,z,r,n,h){
   for(let i=0;i<n;i++){
    let a=i*tau/n
@@ -355,32 +391,8 @@ export function build(scene,renderer){
  // Xieqiqu
  local(-91,-18,0,()=>{
   pave(0,8,57,40);group=ancient
-  palace(5,4.5,11,10,2,'谐奇趣',2)
-  for(let s of [-1,1]){
-   local(s*17,0,0,()=>palace(3,3.71,9,7.4,1,'',3))
-   for(let i=0;i<9;i++){
-    let t=i*pi/16,x=s*(16+7*cos(t)),z=4+14*sin(t)
-    pillar(x,z,0,4.2,.23);box(x,4.32,z,2.4,.48,2.97,white,-s*t*.73)
-    box(x,4.67,z,2.56,.22,3,teal,-s*t*.73)
-   }
-   octagon(s*16,19,7.8)
-   box(s*8,.675,6.06,4.32,1.35,1.11,white)
-   platform(s*8,6.06,4.32,1.11,1.35)
-   stair(s*8,6.77,1.35,4,8)
-   topiary(s*9,20,1.16)
-   bed(s*10.76,18.65,s+1,11)
-   bed(s*10.99,21.4,1,9)
-  }
-  pool(0,15,6.4,4.4)
-  stamp(model('cascade'),0,0,15,1,1,1,0xffffff,0,0,0,carved)
-  for(let i=0;i<16;i++){
-   let a=pi*i/8
-   jet(5.43*cos(a),.54,15+3.43*sin(a),2.89*cos(a),.54,15+2.42*sin(a),1.76+.76*(i%2))
-   jet(1.84*cos(a),1.88,15+1.84*sin(a),2.24*cos(a),.54,15+2.24*sin(a),.07)
-   if(i%2===0)jet(0,4.19,15,3.55*cos(a),.54,15+2.93*sin(a),2.45)
-  }
-  jet(0,4.19,15,.27,.54,17.68,3.08)
-  group=ruins;floorRuins(44,10);rubble(0,14,37,11,28)
+  westCourt({stamp,cylinder,local,box,cyl,ball,beam,block,platform,stair,hip,rosette,rail,baluster,arch,sign,jet,pool,bay,curl,ao,bed,vase})
+  group=ruins;floorRuins(31,10);rubble(0,14,37,11,28)
   for(let s of [-1,1])for(let j=0;j<5;j++)pillar(s*(21-j*.56),6+j*2.4,0,rand()*3+.66)
   group=common
  })
@@ -432,9 +444,21 @@ export function build(scene,renderer){
   pave(0,7,57,44)
   group=ancient
   palace(11,3.67,13,11.7,2,'海晏堂',2)
-  pool(0,18,8.4,6)
+  pool(0,17.46,8.4,6.85)
+  // Raised shell and wave reliefs along the curved lip in the west view.
+  for(let i=-5;i<=5;i++){
+   const a=i*.111
+   local(8.366*sin(a),17.46+6.849*cos(a),Math.atan2(6.85*sin(a),8.4*cos(a)),()=>{
+    const s=i===0?1.11:i%2?.59:.791
+    stamp(model('shell'),0,.652,.018,s*.336,s*.403,s*.297,0xffffff,0,0,0,carved)
+    for(let k of [-1,1]){
+     curl(k*.29,.672,.059,.177*s,k)
+     ball(k*.206,.627,.044,.265,.052,.075,lit,0,0,-k*.277)
+    }
+   })
+  }
   for(let s of [-1,1]){
-   sweepingStairs(T,{ground,box,beam,ball,cyl,block,stamp},s)
+   sweepingStairs(T,{ground,box,beam,ball,cyl,block,stamp,jet,stone:solid},s)
    for(let i=0;i<6;i++)local(s*(7.6-.36*(i-2.5)**2),15.6+i*1.48,-s*pi/2,()=>{
     block(0,0,1.22,1.25,2.95)
     box(0,.64,0,1.14,1.24,1.19,white)
@@ -442,7 +466,18 @@ export function build(scene,renderer){
     let idx=i*2+(s===-1?1:0)
     detail.zodiac(idx)
     sign('鼠牛虎兔龙蛇马羊猴鸡狗猪'[idx],0,.82,-.0+.679,.53,.53)
-    jet(0,2.16,.42,0,.6,4.8,1.12)
+    // Angular stone aprons link adjacent pedestals. Only one outlet is
+    // enabled at each watch, apart from the all-on noon display.
+    if(i<5){
+     const dx=-.36*(2*i-4),len=Math.hypot(1.48,dx)
+     local(.74*s,-.5*dx,Math.atan2(dx*s,1.48),()=>{
+      box(0,.704,0,len,1.183,.852,0xbab0a4)
+      box(0,1.246,0,len,.104,1.087,lit)
+      box(0,.209,0,len,.121,1.013,white)
+     })
+    }
+    const tx=7.6-.36*(i-2.5)**2
+    jet(0,2.188,.481,s*(18.85-15.6-i*1.48),1.453,tx,1.018,idx)
    })
    topiary(s*16,17,1.52);topiary(s*13,23)
    for(let j=0;j<3;j++){
@@ -454,6 +489,11 @@ export function build(scene,renderer){
    reed(18.1*s,19.71,1.36);reed(19.94*s,19.5,1.61)
   }
   box(0,2.81,8.13,4.69,5.62,3.77,trim)
+  // The left and right corners of the fountain court are planted.
+  for(let k of [-1,1]){
+   for(let j=0;j<3;j++)scholar(k*(18.16+j*.863),.83+j*.32,15.65-.624*j,.923,1.259+j*.478,.78,j*1.28)
+   for(let j=0;j<5;j++)reed(k*(17.512+j*.851),16.4+.42*sin(j),1.074+.327*cos(j))
+  }
   // Carved frontispiece and stone-lined niche below the west landing.
   for(let s of [-1,1]){
    box(1.979*s,2.914,10.11,.591,5.24,.494,white)
@@ -483,13 +523,26 @@ export function build(scene,renderer){
    ball(s*.17,7.28,7.08,.073,.094,.083,gold)
   }
   for(let s of [-1,1])curl(1.5*s,5.72,9.96,.77,s)
-  cyl(0,1.11,10.6,1.3,1.11,trim,.6)
-  cyl(0,1.83,10.6,1.22,.41,lit,1.31,32)
-  cyl(0,2.96,10.6,.46,2.08,white)
-  cyl(0,3.78,10.6,.81,.36,lit,1.51)
-  cyl(0,4.72,10.6,.31,1.8,trim);cyl(0,5.62,10.6,.76,.26,white,1.46)
-  jet(0,5.8,10.6,0,.6,16,2.65)
-  for(let i=-4;i<=4;i++)jet(0,4,10.6,i*.52,.62,17,1.58)
+  // Paired fish, overflow lip, shell and the flower-shaped receiving bowl.
+  for(let s of [-1,1]){
+   stamp(carp(),s*.538,5.59,10.25,.69,.69,.74,white,s*1.157,0,s*.151,carved)
+   for(let j=0;j<13;j++)stone(s*(.413+.131*j),.672+.489*cos(j*.12),11.4+.517*sin(j*2.3),.461,.67,.558,0x787368)
+  }
+  ball(0,4.897,10.509,.425,.425,.164,trim)
+  ball(0,4.897,10.659,.23,.23,.109,0x584d42)
+  jet(0,4.89,10.777,0,3.17,11.246,.013)
+  for(let j=-9;j<=9;j++){
+   const a=j*pi/21
+   ball(1.74*sin(a),3.006,10.458+1.421*cos(a),.236,.194,.599,lit,-a,.251,0)
+   jet(1.54*sin(a),3.093,10.664+1.537*cos(a),1.85*sin(a),.53,11.219+1.879*cos(a),.017)
+  }
+  for(let [r,y,h,t,c] of [[.951,.511,.277,1.059,trim],[.832,.731,.19,.694,white],[.558,.913,.216,1.13,trim],[.673,1.134,.257,1.4,white],[.97,1.34,.182,1.148,lit],[.921,1.406,.064,1,0x51716a]])cyl(0,y,18.85,r,h,c,t,48)
+  for(let j=0;j<26;j++){
+   const a=j*tau/26
+   ball(.814*sin(a),1.144,18.85+.814*cos(a),.087,.21,.105,lit,a,.4)
+   if(j%2===0)jet(1.081*sin(a),1.414,18.85+1.081*cos(a),1.267*sin(a),.526,18.85+1.267*cos(a),.021)
+  }
+  jet(.01,1.421,18.85,0,1.449,18.714,3.668)
   group=ruins;floorRuins(40,13);rubble(0,12,30,9,46)
   box(0,2,-3,13,4,7,0x9f7758)
   group=common
@@ -641,12 +694,12 @@ export function build(scene,renderer){
     }
    }
   }
-  local(0,9,0,()=>{cyl(0,.42,0,1.42,.91,white,.8);local(0,0,-1.03,()=>animal(true),.55)},.73)
+  local(0,9,0,()=>{cyl(0,.234,0,1.42,1.282,white,.8);local(0,0,-1.03,()=>animal(true),.55)},.73)
   for(let i=0;i<10;i++){
    let t=tau*i/10
-   local(6.61*sin(t),9+4.53*cos(t),t+pi,()=>{cyl(0,.18,0,.78,.29,trim,1,10,.96);animal(false);jet(0,1.57,1.18,0,.6,4.5,1.58)},.35)
+   local(6.61*sin(t),9+4.53*cos(t),t+pi,()=>{cyl(0,.18,0,.78,.29,trim,1,10,.96);animal(false);jet(0,1.57,1.18,0,.17,2.58+1.648*sin(t)**2,1.58)},.35)
   }
-  jet(0,2.4,10,0,.6,11,7)
+  jet(0,1.58,10.04,0,.52,11,7)
   group=common
   for(let j=-2;j<=2;j++)local(j*3.46,41-j*j*.35,pi+.2*j,()=>{
    box(0,.64,0,3.6,1.26,1.42,trim)
@@ -666,8 +719,8 @@ export function build(scene,renderer){
   for(let s of [-1,1]){detail.guard(s*9.37,37.71,.92);bed(s*10.31,39.2,2,12);bed(s*12.49,39,1,8)}
  })
  // Lakeside buildings
- function pavilion(w,y,h,open=true,double=true){
-  let r=w*.5
+ function pavilion(w,y,h,open=true,double=true,bays=4,glaze=0x324b4d){
+  let r=w*.5,span=w/bays
   if(open){
    platform(0,0,w+.83,w+.83,y+.36)
    box(0,y+.08,0,w+1.52,.19,w+1.52,trim)
@@ -675,27 +728,31 @@ export function build(scene,renderer){
   }
   box(0,y+.18,0,w+.83,.36,w+.83,white)
   for(let i=0;i<4;i++)local(0,0,i*pi/2,()=>{
-   for(let j=0;j<4;j++){
-    let x=w*(j/4-.5)
+   for(let j=0;j<bays;j++){
+    let x=span*j-r
     if(open&&j===2)continue
     if(open)block(x,r,.44,.44,h+y)
     cyl(x,y+h/2,r,.125+w*.009,h,red,1,12)
     cyl(x,y+.52,r,.32,.34,white)
     box(x,y+h-.66,r,.91,.25,.72,teal);box(x,y+h-.42,r,1.15,.22,.91,red)
     if(!open){
-     let u=x+w/8
-     box(u,y+h/2,r-.35,w/4,h,.21,red)
-     box(u,y+h*.55,r-.22,w*.19,h*.58,.08,black)
-     for(let k=-2;k<=2;k++)box(u+k*w*.036,y+h*.55,r-.15,.057,h*.58,.04,0xd29a53)
-     for(let k=-1;k<=1;k++)box(u,y+h*.56+k*.64,r-.15,w*.19,.075,.07,0xd29a53)
+     let u=x+span/2
+     box(u,y+h/2,r-.35,span,h,.21,red)
+     box(u,y+h*.54,r-.22,span*.86,h*.69,.08,black)
+     screen(u,y+h*.584,r-.166,span*.82,h*.537,1)
+     for(let s of [-1,1]){
+      box(u+s*.201*span,y+h*.218,r-.148,span*.382,.59,.112,0x643a27)
+      box(u+s*.201*span,y+h*.218,r-.084,span*.328,.456,.064,0xa63724)
+     }
+     box(u,y+h*.54,r-.112,.07,h*.68,.085,0xc99858)
     }
    }
-   box(0,y+h-.16,r,w,.56,.52,teal);for(let i=0;i<4;i++)frieze(w*((i+.5)/4-.5),y+h-.16,r+.27,w/4,.48);box(0,y+h+.05,r,w+.65,.12,.68,gold)
+   box(0,y+h-.16,r,w,.56,.52,teal);for(let i=0;i<bays;i++)frieze(span*(i+.5)-r,y+h-.16,r+.27,span,.48);box(0,y+h+.05,r,w+.65,.12,.68,gold)
    if(w>5){
     hang(r-.55,y+h-1.34,r+.38,1.05)
    }
   })
-  hip(w+3,w+3,y+h+.13,w*.33,0x324b4d,0)
+  hip(w+3,w+3,y+h+.13,w*.33,glaze,0)
   if(double){
    box(0,y+h+w*.21,0,w*.69,w*.24,w*.69,red)
    for(let i=0;i<4;i++)local(0,0,i*pi/2,()=>{
@@ -718,13 +775,62 @@ export function build(scene,renderer){
   group=ancient
   cyl(0,.56,0,12.6,1.05,white,1,64);block(0,0,18,18,21)
   platform(0,0,25.2,25.2,1.085,true)
-  pavilion(17,1,5.6,false,false);pavilion(13.3,9,4.31,false,false);pavilion(9.32,15.88,3.9,false,true)
+  // Qianlong layout. The three roofs overlap the next storey at their inner slopes.
+  const ochre=0xb07c31
+  for(let [w,y,h] of [[12.94,7.88,2.42],[8.87,14.71,2.59]]){
+   box(0,y,0,w,h,w,0x743326)
+   box(0,y+.5*h-.24,0,w+.68,.391,w+.68,teal)
+   box(0,y+.5*h-.051,0,w+1.12,.151,w+1.12,white)
+  }
+  pavilion(17,1,5.6,false,false,5,ochre)
+  pavilion(13.3,9,4.31,false,false,3,ochre)
+  pavilion(9.32,15.88,3.9,false,false,3,ochre)
+  for(let k=0;k<64;k++){
+   const a=tau*k/64
+   if(k%16<3||k%16>13)continue
+   local(12.37*sin(a),12.37*cos(a),a,()=>rail(0,0,1.18,1.096))
+  }
   for(let i=0;i<4;i++)local(0,0,pi*i/2,()=>{
-   for(let k of [-1,1]){bed(5.2*k,19.9,1,9);detail.ceramics(4.08*k,24.2,1,.94,.084)}
+   for(let k of [-1,1]){if(i%2)bed(5.2*k,19.9,1,9);detail.ceramics(4.08*k,24.2,1,.94,.084)}
+   box(0,-.161,30.22,5.84,.529,1.979,trim)
+   for(let k of [-1,1])for(let i=0;i<3;i++){
+    cyl(k*2.67,.348,29.86+i*.566,.147,.561,white,1,16)
+    ball(k*2.67,.69,29.86+i*.566,.14,.177,.14,lit)
+   }
    stair(0,12.59,1.085,4.4,6,.36)
    box(0,.542,12.23,4.42,1.084,.62,lit);platform(0,12.23,4.42,.62,1.084)
-   sign('海岳开襟',0,5,8.92,3.9,1.27)
-   rail(0,9,17,1.04);rail(0,6.99,13,9.25);rail(0,5,9.8,16.1)
+   // Projecting central portico. Leave a clear passage on each axis.
+   local(0,9.72,0,()=>{
+    for(let s of [-1,1]){
+     cyl(s*2.79,3.39,1.54,.208,4.69,red)
+     cyl(s*2.79,1.32,1.54,.314,.47,white)
+     block(s*2.79,1.54,.41,.41,6.2)
+     rail(s*5.552,-.53,5.26,1.083)
+    }
+    box(0,5.74,1.55,6.68,.61,.64,teal)
+    frieze(0,5.74,1.886,6.55,.51)
+    hip(7.65,4.87,6.04,2.11,ochre,.52)
+    sign('海岳开襟',0,5.14,1.921,3.2,1.11)
+   })
+   rail(0,6.99,13,9.25);rail(0,5,9.8,16.1)
+   if(i%2===0)local(0,19.58,0,()=>{
+    for(let k of [-1,1]){
+     for(let j of [-1,1])for(let a of [1.88,5.29]){
+      cyl(k*a,2.184,j*2.28,.179,4.21,red)
+      block(k*a,j*2.28,.37,.37,5.12)
+      cyl(k*a,.289,j*2.28,.281,.425,white)
+     }
+     box(k*3.58,2.05,0,3.33,3.88,4.284,red)
+     block(k*3.58,0,3.33,4.284,6.15)
+     for(let j of [-1,1])screen(k*3.58,2.52,2.157*j,2.82,2.33,j)
+     box(0,4.023,k*2.313,11.78,.584,.52,teal)
+     for(let j of [-1,0,1])frieze(j*3.65,4.091,k*2.608,3.48,.418)
+    }
+    hip(13.28,6.92,4.29,2.37,ochre,.63)
+    box(0,5.904,0,9.28,1.626,3.95,red)
+    box(0,6.614,0,9.84,.484,4.28,teal)
+    hip(11.77,6.11,6.796,2.85,ochre,.63)
+   })
    local(14.75,14.75,0,()=>pavilion(5.78,.12,3.99))
    for(let k of [-1,1]){
     block(k*3,27,.46,.46,6.44);block(k*5.56,27,.38,.38,5.1);block(k*10.5,22,6.44,.22,1)
@@ -790,6 +896,7 @@ export function build(scene,renderer){
  for(let i=0;i<450;i++){
   let x=rand()*362-181,z=rand()*302-127
   if(abs(x)<138&&z>-87&&z<163||plan.wet(x,z))continue
+  if(places.some(p=>Math.hypot(p.x-x,p.z-z)<24))continue
   tree(x,z,8+rand()*14,true)
  }
  for(let i=0;i<140;i++){
@@ -801,16 +908,42 @@ export function build(scene,renderer){
   let x=rand()*258-129
   if(abs(x+38)>11&&abs(x+91)>7&&abs(x-87)>12)tree(x,22+rand()*3,5+rand()*7)
  }
- for(let i=0;i<135;i++){
-  let t=i*2.399
-  if(Math.min(abs(cos(t)),abs(sin(t)))<.19)continue
-  tree(-38+cos(t)*25,97+sin(t)*25,1.22+rand()*1.32,true)
-  stone(-38+cos(t)*31, -.34,97+sin(t)*31,1.5,rand()*.91,1.36,0x837e73)
+ const grove=groves({stamp,ao,trees})
+ // Group broad crowns and layered evergreens behind the ornamental rockwork.
+ for(let k of [-1,1]){
+  for(let [x,z,h] of [[24.56,2.43,13.62],[26.89,-4.36,14.719],[22.56,-8.44,10.19],[18.07,-22.47,11.41]]){
+   tree(-91+k*x,z,h*(1+.084*k),false,k<0?0x476039:0x657c3d)
+  }
+  tree(-7.129,-15+k*16.6,9.24+.514*k,false,0x59713b)
+  tree(-12.1,-15+k*20.195,10.66-.731*k,false,0x72873f)
+  tree(-5.76,-15+k*8.62,6.728+.49*k,false,0x748243)
+  grove.plant(-91+k*24.68,5.41,10.24,k*1.91,true)
+  for(let j=0;j<4;j++){
+   const x=-91+k*(23.6+.981*j)
+   scholar(x,1.33+.309*j,5.94+1.024*sin(j),1.05,1.601+j*.67,.868,j*.61)
+   reed(x,7.034+.633*sin(j),1.043+.23*cos(j))
+  }
  }
- for(let i=0;i<19;i++){
-  let a=tau*i/19
-  if(Math.min(abs(cos(a)),abs(sin(a)))>.19)tree(-38+cos(a)*24,97+sin(a)*24,4.6+rand()*4,false,i%5==0?0xe29d89:undefined)
+ for(let i=0;i<108;i++){
+  const t=i*2.399
+  if(Math.min(abs(cos(t)),abs(sin(t)))<.125)continue
+  const r=30.994+.31*sin(i*1.394)
+  stone(-38+cos(t)*r,-.452,97+sin(t)*r,.57+.45*cos(i)**2,.57+.26*sin(i*2),.794,0x837e73)
+  if(i%3===1)reed(-38+cos(t)*30.2,97+sin(t)*30.2,.87+.44*sin(t*5))
  }
+ for(let quadrant=0;quadrant<4;quadrant++)for(let j=0;j<6;j++){
+  const a=quadrant*pi/2+.276+j*.201,r=26.4+1.31*sin(j*4.31+quadrant)
+  grove.plant(-38+r*cos(a),97+r*sin(a),6.31+1.44*sin(a*7),a,true)
+ }
+ for(let [i,x] of [-118,-103,-82,-70,-57,-46,-29,-18,2,19,34,62,78,99,116].entries()){
+  const a=2.4*i
+  grove.plant(x,30.684+.41*cos(a),8.352+1.47*cos(3*a),a)
+  for(let j=-8;j<=8;j++){
+   reed(x+j*.561,31.398+.536*cos(j*4.41+i),.876+.267*sin(i+j))
+   if(j%2===0)stone(x+j*.54,.002,31.294+.356*sin(i+j),.466,.217+.113*cos(i+j),.43,0x8c8873)
+  }
+ }
+ for(let [x,z] of [[-590,326],[-556,322],[-551,342],[-594,346],[-586,369],[-554,368],[-650,237],[-661,255],[-469,201],[-495,206],[-490,294],[-713,157],[-315,157],[-107,375],[-142,334],[-205,570],[-216,566]])grove.plant(x,z,7.322+2.71*sin(x),x*2.39)
  for(let x of [-52,-22,43,123,-11])for(let j=0;j<9;j++)tree(x+rand()*8,21+rand()*3,1.75+rand())
  // Planted borders are kept clear of the main paths.
  for(let x of [-116,-110,-71,-66,-45,-40,-35,-29,-24,-19,-14,-9,-4,1,6,11,16,21,26,35,48,53,115,121,126]){
@@ -832,7 +965,7 @@ export function build(scene,renderer){
    lotus(x,z,s,j%11===0)
   }
  }
- gardens(plan,{screen,timber:surface.timber,furnishings,detail,ao,scholar,bed,flower,reed,lotus,platform,frieze,hang,local,box,beam,hip,rail,stone,tree,sign,block,pave,cyl,ball,rand,pavilion,stair,layer:v=>{group=v},meshZone,ancient,common,ruins})
+ gardens(plan,{stamp,screen,timber:surface.timber,furnishings,detail,ao,scholar,bed,flower,reed,lotus,platform,frieze,hang,local,box,beam,hip,rail,stone,tree,sign,block,pave,cyl,ball,rand,pavilion,stair,layer:v=>{group=v},meshZone,ancient,common,ruins})
  const mountains=new T.Group();scene.add(mountains)
  // Distant ridgelines
  for(let i=0;i<3;i++){
@@ -879,11 +1012,17 @@ export function build(scene,renderer){
  `).replace('blendOverlay( base.rgb, color )','mix(vec3(.025,.168,.152),base.rgb*vec3(.83,.94,.92),clamp(.68+w*.16,.32,.8))+glint*.7')
  scene.add(lake)
  const hydraulics=waterworks(ancient,pools,jets,lake)
+ const skyAtlas=new RGBELoader().load(skies,tex=>{
+  tex.mapping=T.EquirectangularReflectionMapping
+  scene.environment=tex
+  renderer.shadowMap.needsUpdate=true
+ })
+ scene.environmentIntensity=.24
  const sky=new T.Mesh(new T.SphereGeometry(470,36,22),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
- uniforms:{cloud:{value:shimmer},time:{value:0},dusk:{value:0}},
+ uniforms:{atlas:{value:skyAtlas},cloud:{value:shimmer},time:{value:0},dusk:{value:0}},
  vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 ray;uniform sampler2D cloud;uniform float time,dusk;
+ fragmentShader:`varying vec3 ray;uniform sampler2D atlas,cloud;uniform float time,dusk;
  float noise2(vec2 v){return texture2D(cloud,v).r;}
  void main(){
  vec3 d=normalize(ray);float h=max(0.,d.y);
@@ -895,12 +1034,16 @@ export function build(scene,renderer){
  float f=0.;for(int i=0;i<6;i++){f+=(noise2(uv)-.5)*pow(.62,float(i));uv=uv*2.22+.12;}
  sky=mix(sky,mix(vec3(1.,.98,.91),vec3(.87,.49,.32),dusk),smoothstep(-.01,.5,f)*smoothstep(.0,.21,h)*.86);
  sky+=vec3(1.,.78,.41)*(.43*pow(light,8.)+.53*pow(light,130.)+smoothstep(.9993,.9996,light));
+ vec2 sphere=vec2(fract(atan(d.z,d.x)*.159155+.5+time*.000086),asin(max(0.,d.y))*.31831+.5);
+ vec3 env=texture2D(atlas,sphere).rgb;
+ vec3 daylight=env*1.36/(env+.76);
+ sky=mix(sky,daylight,(.93-.59*dusk)*smoothstep(-.026,.075,d.y));
  gl_FragColor=vec4(sky,1.);
  #include <colorspace_fragment>
  }`
  }))
  scene.add(sky)
- const sun=new T.DirectionalLight(0xffefd9,2.88),ambient=new T.HemisphereLight(0xe5efff,0x918576,1.47)
+ const sun=new T.DirectionalLight(0xffefd9,2.88),ambient=new T.HemisphereLight(0xe5efff,0x918576,1.05)
  scene.add(ambient,sun,sun.target);sun.position.set(-80,90,64)
  sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-42,right:42,bottom:-42,top:42,near:2,far:360})
@@ -910,13 +1053,13 @@ export function build(scene,renderer){
  scene.fog=new T.FogExp2(0xd0dae3,.0059)
  function light(dusk){
   hydraulics.dusk.value=sky.material.uniforms.dusk.value=Number(dusk)
-  ambient.intensity=dusk?.96:1.47;ambient.color.set(dusk?0xb7d2ff:0xe5efff)
+  scene.environmentIntensity=dusk?.092:.24;ambient.intensity=dusk?.78:1.05;ambient.color.set(dusk?0xb7d2ff:0xe5efff)
   sun.intensity=dusk?2.21:2.88;sun.color.set(dusk?0xff9959:0xffefd9)
   scene.fog.color.set(dusk?0xcd9281:0xd0dae3)
  }
  let lastX=999,lastZ=999
  function tick(t,camera){
-  sky.position.copy(camera.position);sky.material.uniforms.time.value=lm.uniforms.time.value=t
+  grove.time.value=t;sky.position.copy(camera.position);sky.material.uniforms.time.value=lm.uniforms.time.value=t
   let {x,z}=camera.position
   mountains.position.set(x,0,z)
   for(let {root,zone} of districts.values()){
@@ -936,5 +1079,5 @@ export function build(scene,renderer){
   hydraulics.update(t,camera)
  }
  ground.finish()
- return {ancient,ruins,furnishings,ground,blocks,maze,trees,tick,light,lake,plan}
+ return {ancient,ruins,furnishings,hydraulics,ground,blocks,maze,trees,tick,light,lake,plan}
 }

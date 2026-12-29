@@ -8,12 +8,12 @@
 
 | 实机截图 | 进入游园 | 近看什么 | 落点 |
 |---|---|---|---|
-| <img src="scene01.jpg" width="256" alt="谐奇趣"> | [谐奇趣](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%B0%90%E5%A5%87%E8%B6%A3) | 分层贝壳泉、八角亭与芍药 | 步行 |
+| <img src="scene01.jpg" width="256" alt="谐奇趣"> | [谐奇趣](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%B0%90%E5%A5%87%E8%B6%A3) | 海棠池、弧廊与八角楼 | 步行 |
 | <img src="scene02.jpg" width="256" alt="黄花阵"> | [黄花阵](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E9%BB%84%E8%8A%B1%E9%98%B5) | 八方亭、莲灯与石灯 | 步行 |
-| <img src="scene03.jpg" width="256" alt="海晏堂"> | [海晏堂](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E6%99%8F%E5%A0%82) | 兽首、弧梯、盆景与花石 | 步行 |
+| <img src="scene03.jpg" width="256" alt="海晏堂"> | [海晏堂](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E6%99%8F%E5%A0%82) | 铜首石身水钟、弧梯与蚌壳泉 | 步行 |
 | <img src="scene04.jpg" width="256" alt="大水法"> | [大水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%A4%A7%E6%B0%B4%E6%B3%95) | 鹿犬铜雕、塔泉与石栏 | 步行 |
 | <img src="scene05.jpg" width="256" alt="观水法"> | [观水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | 石屏浮雕、花坛与石灯 | 步行 |
-| <img src="scene06.jpg" width="256" alt="海岳开襟"> | [海岳开襟](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E5%B2%B3%E5%BC%80%E8%A5%9F) | 牌楼、方亭、盆花与荷池 | 步行 |
+| <img src="scene06.jpg" width="256" alt="海岳开襟"> | [海岳开襟](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E5%B2%B3%E5%BC%80%E8%A5%9F) | 牌楼、重檐配殿与白皮松 | 步行 |
 
 ## 圆明园 · 二十景
 
@@ -31,14 +31,14 @@
 | <img src="scene16.jpg" width="256" alt="碧桐书院"> | [碧桐书院](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E7%A2%A7%E6%A1%90%E4%B9%A6%E9%99%A2) | 书斋影壁 | 步行 |
 | <img src="scene17.jpg" width="256" alt="武陵春色"> | [武陵春色](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%AD%A6%E9%99%B5%E6%98%A5%E8%89%B2) | 桃林石灯 | 步行 |
 | <img src="scene18.jpg" width="256" alt="水木明瑟"> | [水木明瑟](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B0%B4%E6%9C%A8%E6%98%8E%E7%91%9F) | 楼前茶席 | 步行 |
-| <img src="scene19.jpg" width="256" alt="澹泊宁静"> | [澹泊宁静](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%BE%B9%E6%B3%8A%E5%AE%81%E9%9D%99) | 四院格扇 | 乘舟 |
+| <img src="scene19.jpg" width="256" alt="澹泊宁静"> | [澹泊宁静](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%BE%B9%E6%B3%8A%E5%AE%81%E9%9D%99) | 四天井与稻田 | 步行 |
 | <img src="scene20.jpg" width="256" alt="北远山村"> | [北远山村](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%8C%97%E8%BF%9C%E5%B1%B1%E6%9D%91) | 村舍茶席 | 步行 |
 | <img src="scene21.jpg" width="256" alt="西峰秀色"> | [西峰秀色](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A5%BF%E5%B3%B0%E7%A7%80%E8%89%B2) | 叠石石灯 | 步行 |
 | <img src="scene22.jpg" width="256" alt="方壶胜境"> | [方壶胜境](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%96%B9%E5%A3%B6%E8%83%9C%E5%A2%83) | 三台花钵 | 乘舟 |
 | <img src="scene23.jpg" width="256" alt="蓬岛瑶台"> | [蓬岛瑶台](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%93%AC%E5%B2%9B%E7%91%B6%E5%8F%B0) | 岛上石灯 | 乘舟 |
 | <img src="scene24.jpg" width="256" alt="平湖秋月"> | [平湖秋月](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%B9%B3%E6%B9%96%E7%A7%8B%E6%9C%88) | 月下茶席 | 步行 |
 | <img src="scene25.jpg" width="256" alt="别有洞天"> | [别有洞天](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%88%AB%E6%9C%89%E6%B4%9E%E5%A4%A9) | 山石影壁 | 步行 |
-| <img src="scene26.jpg" width="256" alt="曲院风荷"> | [曲院风荷](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%9B%B2%E9%99%A2%E9%A3%8E%E8%8D%B7) | 荷塘石灯 | 步行 |
+| <img src="scene26.jpg" width="256" alt="曲院风荷"> | [曲院风荷](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%9B%B2%E9%99%A2%E9%A3%8E%E8%8D%B7) | 九孔石桥与荷塘 | 步行 |
 
 ## 长春园 · 其他五景
 
@@ -62,4 +62,4 @@
 | <img src="scene37.jpg" width="256" alt="涵秋馆"> | [涵秋馆](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B6%B5%E7%A7%8B%E9%A6%86) | 枫林花钵 | 步行 |
 | <img src="scene38.jpg" width="256" alt="浩然亭"> | [浩然亭](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%A9%E7%84%B6%E4%BA%AD) | 临水盆栽 | 乘舟 |
 
-[场景检查记录](checks.md)　·　[楼梯测试记录](steps.json)
+[场景检查记录](checks.md)　·　[楼梯测试记录](steps.json)　·　[水钟和落点记录](clock.json)

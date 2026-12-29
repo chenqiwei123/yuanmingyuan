@@ -117,8 +117,9 @@ for name,tex in [('face','face.jpg'),('eyes','eyes.jpg'),('brows','eyebrow001.pn
  for x,y,z in vertices:
   X=abs(x)
   smile=exp(-((X-.195)/.10)**2-((y-5.16)/.12)**2)*max(0,min(1,(z-.93)*4))
-  Y=1.549+(y-5.785)*.112+.0033*smile
-  Z=(.287-z)*.111-.005*max(0,min(1,(y-4.59)*2))
+  lip=exp(-((y-5.16)/.154)**4-(X/.223)**4)*min(1,max(0,(z-1.13)*8))
+  Y=1.549+(y-5.785)*.112+.0049*smile-.036*(y-5.16)*lip
+  Z=(.287-z)*.111+.0025*lip-.005*max(0,min(1,(y-4.59)*2))
   if name=='eyes':Z-=.00264
   if y<4.75:
    factor=max(0,(4.75-y)/.39)
@@ -127,7 +128,7 @@ for name,tex in [('face','face.jpg'),('eyes','eyes.jpg'),('brows','eyebrow001.pn
   vs.append((x*.112*(1-.052*exp(-((y-5.13)/.33)**2)),Y,Z))
   mouth=exp(-((y-5.162)/.092)**4-(X/.203)**4)*min(1,max(0,(z-1.18)*9))
   cheek=exp(-((X-.376)/.188)**2-((y-5.51)/.16)**2)*max(0,min(1,(z-.83)*4))
-  cs.append((1,.994-mouth*.21-cheek*.107,.997-mouth*.145-cheek*.084) if name=='face' else rgb(0xefeae3 if name=='eyes' else 0x44312c))
+  cs.append((1,.994-mouth*.248-cheek*.116,.997-mouth*.188-cheek*.089) if name=='face' else rgb(0xd5dfde if name=='eyes' else 0x44312c))
  for face in quads:
   if name=='eyes' and min(p[1] for p in face)>.86 and max(p[2] for p in face)<.154:continue
   fs.append([v[0] for v in face]);uv.extend([v[1:] for v in face])
@@ -139,20 +140,24 @@ for name,tex in [('face','face.jpg'),('eyes','eyes.jpg'),('brows','eyebrow001.pn
 # Hairline swept from both temples to a low, coiled knot.
 def lock(t,v,f=0):
  a=(t-.5)*tau
- start=1.87-.74*cos(a)+.046*abs(sin(a))-.116*sin(2*a)**2+.044*exp(-(a/.18)**2)
+ start=1.886-.74*cos(a)+.047*abs(sin(a))-.105*sin(2*a)**2+.021*exp(-(a/.18)**2)+.016*sin(a*7)+.007*cos(31*a)+.008*sin(a*81)
  edge=max(0,1-v*10)**2
- r=start*(1-v)+.04*v;A=a+.15*sin(v*pi)*sin(a*2)
- ridge=.0022*cos(18*a+v*2)+.00072*sin(47*a+v*5)+f
+ r=start*(1-v)+.04*v;A=a+(.29*sin(a*2)+.115)*sin(v*pi)
+ ridge=.0014*cos(18*a+v*2)+.00059*sin(47*a+v*5)+f
  return (.084+ridge-.008*edge)*sin(r)*sin(A),1.558+(.123+ridge)*cos(r),-.019-(.113+ridge-.019*edge)*sin(r)*cos(A)+v*.041
-patch(112,24,lock,lambda a,b:tint(0x241b1d,.86+.17*sin(a*tau*18+2*b)+.08*cos(73*a*tau)))
+patch(208,31,lock,lambda a,b:tint(0x241b1d,.86+.17*sin(a*tau*18+2*b)+.08*cos(73*a*tau)))
 saved=(vs,fs,cs,uv)
 vs,fs,cs,uv=[list(arr) for arr in saved]
 ell(0,1.662,.055,.065,.06,.058,0x231a19,16,10)
 export('hairDistant',reduce=.36)
 vs,fs,cs,uv=saved
-for j in range(165):
- u=(j+rng.random())/165
- sweep(lambda b:lock(u+.0049*sin(6*b+j),b*.96,.00096),lambda b:.00021+.00035*sin(pi*b),rng.choice([0x1b1518,0x32272a,0x40302b,0x211a1a]),15,3)
+for j in range(310):
+ u=(j+rng.random())/310
+ sweep(lambda b:lock(u+.0016*sin(6*b+j),b*.96-.009*(1-b)*abs(sin(j)),.00049),lambda b:.000095+.00027*sin(pi*b),rng.choice([0x1b1518,0x32272a,0x40302b,0x211a1a]),15,3)
+# Short temple hairs taper back into the roots.
+for j in range(126):
+ u=.29+.42*rng.random()
+ sweep(lambda b:lock(u+.014*sin(3*b+j)*b,(1-b)*.147-.023*b*abs(sin(j)),.0003+.0018*sin(b*pi)),lambda b:.00026*(1-b)+.00006,0x372622,12,3)
 ell(0,1.662,.055,.059,.054,.043,0x1a1417,32,18)
 for j in range(64):
  a=j/64*tau
@@ -162,8 +167,8 @@ for j in range(64):
   return r*cos(u),1.664+r*sin(u)*.9,.058+.041*sin(a+.63*u)+.012*sin(u*2)
  sweep(coil,.0037 if j%4==0 else .00135,rng.choice([0x1b1517,0x271f1f,0x372927]),28,4)
 for s in [-1,1]:
- for j in range(17):
-  sweep(lambda t:(s*(.059+.017*sin(t*2.36)+.00037*j),1.63-(.153+.029*cos(j))*t,-.052-.01*cos(t*4+j*.15)+.02*t+.006*sin(t*6+j*.38)),lambda t:.00105*(1-t)+.00013,0x281c1b,14,4)
+ for j in range(21):
+  sweep(lambda t:(s*(.06+.013*sin(t*2.86)+.00027*j+.005*t*t),1.619-(.094+.034*cos(j)+.012*s)*t,-.05-.012*cos(t*4+j*.052)+.011*t+.004*sin(t*8+j*.38)),lambda t:.00082*(1-t)+.00012,0x302324,19,4)
 export('hair')
 gold=0xe5b465;pearl=0xfff2dc
 sweep(lambda t:(.239*(t-.5),1.661+.038*t,.054),.0027,gold,4,8)
@@ -185,41 +190,45 @@ for s in [-1,1]:
  sweep(lambda t:(s*.077,1.509-.012*t,-.035+.011*t),.0019,gold,5,5)
 for s in [-1,1]:ell(.031*s+.0028,1.551,-.1119,.00093,.00089,.00076,0xffffff,8,6)
 export('pin')
-jade=0x488781;ink=0x153b46;bone=0xf5e6c9;silk=0xb7d2c4;wine=0x9e4136;skin=0xeabea3
-# The hem, lining, pleat valleys and raised braid have individual cross sections.
+jade=0x64979e;ink=0x1d425b;bone=0xffefcf;silk=0xc3dce4;wine=0x9e4136;skin=0xeabea3
+# Continuous round-necked robe. Keep the braid on the actual folded surface.
 rows=[]
-for i,(y,w,d,c,f) in enumerate([
- (.134,.279,.246,ink,.012),(.116,.292,.254,ink,.014),(.122,.299,.259,gold,.014),(.129,.3,.26,ink,.014),
- (.154,.298,.26,ink,.014),(.157,.299,.261,gold,.014),(.163,.297,.259,ink,.014),(.17,.296,.258,jade,.014),
- (.22,.286,.249,jade,.014),(.238,.282,.243,jade,.014),(.242,.282,.243,gold,.014),(.247,.281,.242,jade,.014),
- (.32,.264,.225,jade,.014),(.41,.242,.206,jade,.015),(.52,.226,.181,jade,.013),(.66,.204,.16,jade,.012),
- (.75,.18,.138,jade,.009),(.87,.159,.115,jade,.004),(.977,.127,.098,ink,.003)]):
- rows.append((y,w,d,.01,c,f,0))
-loft(rows,152,True,26)
-loft([(y,w,d,z,c,f,0) for y,w,d,z,c,f in [
- (.747,.216,.171,.008,ink,.006),(.754,.217,.172,.008,gold,.006),(.76,.216,.171,.008,ink,.006),
- (.79,.213,.167,.008,ink,.006),(.795,.213,.167,.008,bone,.006),(.8,.212,.167,.008,silk,.006),
- (.89,.188,.146,.006,silk,.005),(.965,.154,.129,0,silk,.005),(1.025,.142,.114,0,silk,.006),
- (1.09,.14,.113,-.002,silk,.004),(1.153,.148,.125,-.007,silk,.004),(1.23,.165,.142,-.015,silk,.003),
- (1.275,.173,.137,-.012,silk,.003),(1.321,.191,.114,-.003,silk,.003),(1.356,.202,.089,0,silk,.002),
- (1.374,.17,.081,0,silk,.002),(1.39,.09,.078,.001,silk,.002),(1.396,.075,.072,.001,ink,0),
- (1.414,.067,.065,.001,ink,0),(1.418,.067,.065,.001,gold,0),(1.422,.066,.064,.001,bone,0),(1.418,.039,.037,.001,bone,0)]],100,True)
-loft([(y,w,d,0,c,.001,0) for y,w,d,c in [(1,.155,.129,ink),(1.007,.156,.13,gold),(1.012,.155,.129,wine),(1.052,.149,.127,wine),(1.06,.148,.125,gold),(1.066,.147,.124,ink)]],72)
-# Front placket follows the collar, across the chest.
-for dx,c,r in [(0,ink,.009),(.009,gold,.0022),(-.009,gold,.0022)]:
- sweep(lambda t:(dx+.157*t,1.396-.222*t,-.072-.073*sin(t*pi)+.018*t*t),r,c,22,7)
+for y,w,d,z,c,f in [
+ (.132,.253,.211,.014,ink,.009),(.113,.266,.218,.014,ink,.009),(.121,.269,.222,.014,gold,.009),
+ (.127,.268,.221,.014,ink,.009),(.157,.265,.219,.014,ink,.009),(.163,.266,.22,.014,gold,.009),
+ (.169,.263,.217,.014,jade,.009),(.201,.26,.216,.014,jade,.009),(.208,.258,.214,.014,bone,.009),
+ (.215,.258,.214,.013,ink,.009),(.223,.257,.213,.013,silk,.009),(.293,.248,.204,.012,silk,.011),
+ (.405,.237,.191,.011,silk,.01),(.504,.224,.177,.011,silk,.012),(.61,.211,.163,.009,silk,.01),
+ (.748,.202,.155,.008,silk,.007),(.82,.195,.147,.008,silk,.006),(.92,.177,.134,.006,silk,.005),
+ (.983,.159,.127,.004,silk,.005),(1.054,.154,.117,.001,silk,.006),(1.091,.153,.117,0,silk,.006),
+ (1.135,.158,.128,-.003,silk,.004),(1.197,.17,.138,-.009,silk,.003),(1.236,.175,.136,-.012,silk,.003),
+ (1.289,.184,.123,-.009,silk,.003),(1.324,.19,.115,-.003,silk,.002),(1.351,.184,.096,0,silk,.001),
+ (1.369,.151,.086,.001,silk,.001),(1.386,.104,.077,.001,silk,0),(1.39,.09,.074,.001,gold,0),
+ (1.392,.086,.073,.001,ink,0),(1.399,.073,.067,.001,ink,0),(1.402,.068,.065,.001,gold,0),
+ (1.404,.061,.06,.001,bone,0),(1.404,.036,.038,.001,bone,0)]:
+ rows.append((y,w,d,z,c,f,0))
+loft(rows,152,True,15)
+def seam(t,dx=0,depth=.0035):
+ y=1.389-.255*t
+ a=1.385*t**1.73+dx
+ for p,q in zip(rows[1:],rows[2:]):
+  if p[0]<=y<=q[0]:
+   w,d,z,_,fl,_=[v+(u-v)*(y-p[0])/(q[0]-p[0]) for v,u in zip(p[1:],q[1:])]
+   fold=fl*(sin(a*15+.38*sin(5*a+y*4)+y*3)+.37*sin(a*30+y*3))
+   return (w+fold+depth)*sin(a),y,z-(d+fold+depth)*cos(a)
+for dx,c,r in [(0,ink,.0067),(.044,gold,.0017),(-.044,gold,.0017)]:
+ sweep(lambda t:seam(t,dx),r,c,46,8)
 for j in range(4):
- t=.13+j*.166
+ t=.095+j*.235
  for s in [-1,1]:
-  ell(.157*t+s*.0087,1.396-.222*t+s*.005,-.079-.073*sin(t*pi)+.018*t*t,.012,.004,.005,gold,9,6,.58)
-# Ribbon falls and a carved jade toggle.
-for s in [-1,1]:
- for i in range(2):
-  X=s*(.062+.011*i)
-  sweep(lambda t:(X+s*.049*t+.015*sin(7*t),1.054-t*(.428-.074*i),-.127-.052*t),.003, wine if i else gold,24,5)
- ell(s*.122,.645,-.178,.022,.029,.011,0x9cc8ab)
- ell(s*.122,.676,-.178,.008,.009,.008,gold)
- for j in range(8):sweep(lambda t:(s*.122+(j-3.5)*.0027*(.25+t),.62-.099*t,-.177-.018*t),.0019,wine,6,4)
+  sweep(lambda b:seam(t+.011*sin(tau*b)+.048*s*b*t,s*.124*b,.010),.0023,ink,16,5)
+ ell(*seam(t,0,.012),.006,.005,.005,gold)
+# Small pendant suspended from the side fastening.
+for j in [-1,1]:
+ sweep(lambda t:(.147+.008*j+.015*t,1.12-.387*t,-.066-.045*t),.0028,wine,22,6)
+ell(.16,.736,-.113,.019,.027,.011,0x9cc8ab)
+ell(.16,.77,-.112,.008,.009,.008,gold)
+for j in range(9):sweep(lambda t:(.16+(j-4)*.0028*(.25+t),.715-.096*t,-.114-.006*t),.0019,wine,9,4)
 export('robe')
 for k,name in [(-1,'left'),(1,'right')]:
  loft([(y,w,d,0,c,f,k*x) for y,w,d,c,f,x in [
@@ -228,7 +237,7 @@ for k,name in [(-1,'left'),(1,'right')]:
  (-.464,.099,.107,bone,.002,.042),(-.424,.093,.101,jade,.003,.041),(-.418,.092,.1,gold,.003,.041),
  (-.411,.092,.1,silk,.003,.04),(-.351,.082,.097,silk,.007,.036),(-.321,.077,.09,silk,.009,.031),
  (-.29,.081,.096,silk,.005,.032),(-.251,.078,.096,silk,.004,.028),(-.148,.079,.098,silk,.003,.019),
- (-.055,.082,.1,silk,.004,.007),(.004,.077,.095,silk,.003,-.002),(.036,.065,.082,silk,.002,-.014),(.054,.042,.047,silk,.001,-.025),(.06,.002,.002,silk,0,-.027)]],60,True,9)
+ (-.055,.082,.1,silk,.004,.007),(.004,.075,.095,silk,.003,-.002),(.026,.061,.081,silk,.002,-.02),(.045,.046,.062,silk,.001,-.042),(.051,.002,.002,silk,0,-.064)]],60,True,9)
  loft([(y,w,d,-.012,skin,0,k*.045) for y,w,d in [(-.61,.017,.036),(-.573,.022,.041),(-.534,.023,.03),(-.46,.026,.034)]],18)
  for j in range(4):
   l=[.076,.08,.072,.059][j]
@@ -240,4 +249,4 @@ for k,name in [(-1,'left'),(1,'right')]:
 loft([(y,w,d,z,c,0,0) for y,w,d,z,c in [(-.765,.043,.112,-.051,0x282126),(-.756,.046,.117,-.051,0x362a25),(-.742,.048,.119,-.051,bone),(-.733,.048,.119,-.051,ink),(-.718,.05,.119,-.051,ink),(-.69,.047,.11,-.05,ink),(-.673,.043,.074,-.014,ink),(-.67,.042,.061,0,gold),(-.66,.042,.056,0,ink),(-.65,.041,.054,0,0x262332),(-.33,.064,.069,0,ink)]],28)
 export('shoe',offset=(.085,.77,0))
 (root/'src/portrait.json').write_text(json.dumps(out,separators=(',',':')))
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'清晖·游园人.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'游园人·月白.blend'),compress=True)

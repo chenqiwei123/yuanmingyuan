@@ -25,7 +25,13 @@ for key,info in data['mats'].items():
  m.use_nodes=True
  graph=m.node_tree
  p=next(n for n in graph.nodes if n.type=='BSDF_PRINCIPLED')
- p.inputs['Roughness'].default_value=.14 if info['water'] else .68
+ p.inputs['Roughness'].default_value=.14 if info['water'] else info.get('roughness',.68)
+ p.inputs['Metallic'].default_value=info.get('metal',0)
+ if info.get('jet'):
+  m.name='水法 · 正午'
+  p.inputs['Roughness'].default_value=.19
+  p.inputs['Transmission Weight'].default_value=.38
+  p.inputs['IOR'].default_value=1.333
  vc=graph.nodes.new('ShaderNodeVertexColor');vc.layer_name='Pigment';vc.location=(-650,150)
  c=vc.outputs['Color']
  if 'tex' in info:
@@ -68,7 +74,7 @@ def prototype(name,key,mid,info,v,faces,clr,uv,tint):
    tex=mesh.uv_layers.new()
    tex.data.foreach_set('uv',(uv[faces]*np.array(info['repeat'],dtype=np.float32)).ravel())
   color=np.ones((len(v),4),dtype=np.float32)
-  color[:,:3]=clr*tint
+  color[:,:3]=clr*tint if len(clr) else tint
   pigment=mesh.color_attributes.new('Pigment','BYTE_COLOR','POINT')
   pigment.data.foreach_set('color',color.ravel())
   mesh.materials.append(mats[mid])
@@ -122,29 +128,31 @@ def camera(name,xyz,target,lens):
  ob.location=xyz;ob.rotation_euler=(Vector(target)-Vector(xyz)).to_track_quat('-Z','Y').to_euler()
  return ob
 camera('全园俯视',(-329,-284,1350),(-329,-284,0),31)
-camera('谐奇趣正面',(-91,-23,4),(-91,12,5),32)
+camera('谐奇趣正面',(-91,-27,5.7),(-91,12,7.6),21)
+camera('九孔石桥',(-448,-365,3.71),(-453,-332,2.52),18)
+camera('澹泊宁静田字房',(-722,-138,46),(-731,-101,1),22)
+camera('九洲清晏中轴',(-554,-383,33),(-571,-345,2),21)
+camera('十二生肖',(-18.82,11.97,2.45),(-17.04,7.74,2.24),38)
 camera('大水法', (87,-15,4.8),(87,17,5),27)
 camera('方壶胜境',(-236,-42,5),(-255,0,5),36)
 camera('海晏堂弧梯',(-12,.63,4.2),(-6.3,6.34,2.89),23)
 camera('花石',(-21.5,-1.21,1.52),(-15.91,-3.63,1.18),34)
 camera('海晏堂正面',(-35,13,4),(2,15,5),22)
 camera('人物特写',(-91.21,-5.59,1.66),(-91,-6.3,1.59),43)
-scene.camera=camera('海岳开襟',(-7,-34,6.3),(-38,-97,8.8),31)
+scene.camera=camera('海岳开襟',(6,-50,8),(-38,-97,8.5),28)
 light=bpy.data.lights.new('晴昼','SUN');light.energy=3.1;light.angle=.075;light.color=(1,.89,.69)
 ob=bpy.data.objects.new('日光',light);group('00 镜头与灯光').objects.link(ob);ob.rotation_euler=(-.81,-.72,.05)
 scene.world=bpy.data.worlds.new('日光天穹')
 scene.world.use_nodes=True
 tree=scene.world.node_tree
 bg=next(n for n in tree.nodes if n.type=='BACKGROUND')
-bg.inputs['Strength'].default_value=.97
-co=tree.nodes.new('ShaderNodeTexCoord')
-split=tree.nodes.new('ShaderNodeSeparateXYZ')
-ramp=tree.nodes.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].color=(1.32,1.22,1.01,1)
-ramp.color_ramp.elements[1].position=.48
-ramp.color_ramp.elements[1].color=(.27,.59,1.04,1)
-tree.links.new(co.outputs['Generated'],split.inputs[0]);tree.links.new(split.outputs[2],ramp.inputs[0]);tree.links.new(ramp.outputs[0],bg.inputs[0])
-scene.view_settings.exposure=.58
+bg.inputs['Strength'].default_value=.63
+env=tree.nodes.new('ShaderNodeTexEnvironment')
+env.image=bpy.data.images.load(str(root/'assets/surfaces/kloppenheim_06_puresky_2k.hdr'))
+env.image.pack()
+env.location=(-430,250)
+tree.links.new(env.outputs['Color'],bg.inputs['Color'])
+scene.view_settings.exposure=.44
 scene.view_settings.look='AgX - Medium High Contrast'
 scene.render.resolution_x=1600;scene.render.resolution_y=900
 scene.render.engine='CYCLES';scene.cycles.samples=16
@@ -154,4 +162,4 @@ for area in bpy.context.screen.areas:
   space.shading.color_type='VERTEX';space.overlay.show_overlays=False
   space.clip_end=3000;space.region_3d.view_perspective='CAMERA'
 print('triangles',tris,'objects',len(scene.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·清晖.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·图档复原.blend'),compress=True)

@@ -4,7 +4,13 @@ const {cos,sin,PI,sqrt}=Math
 const tau=2*PI
 const level=.514
 // A hollow masonry cross-section. All bands share edges, never overlapping caps.
-export function basin(parent,w,d,x,z){
+// The plan, mirror and collision surface use one polar outline.
+export function petal(angle,count){
+ if(!count)return 1
+ const notch=(1-Math.cos(angle*count))*.5
+ return 1-(count===4?.209:.096)*notch**1.8
+}
+export function basin(parent,w,d,x,z,lobes=0){
  const pos=[],idx=[],colors=[],uv=[]
  const segments=192
  const profile=[[-.06,-.03,0x85745b],[-.06,.072,0xc2ac89],[-.026,.11,0xf5e6cc],[.018,.113,0xd5bc91],[.027,.146,0xf5dfbc],[.072,.187,0xc5ac8a],[.072,.372,0xdec9ab],[.04,.398,0x9f8c70],[.045,.425,0xc4ab80],[-.054,.456,0xe9d7b9],[-.096,.49,0xc8b897],[-.106,.586,0xf4e4c8],[-.093,.612,0xf3dec0],[-.061,.63,0xffefd4],[.272,.63,0xf2e6ce],[.305,.617,0xf8e5c9],[.325,.58,0xd5bfa0],[.325,.24,0x7d8476]]
@@ -13,7 +19,8 @@ export function basin(parent,w,d,x,z){
   let a=tau*i/segments
   profile.forEach(([r,y,c],j)=>{
    let k=pos.length/3
-   pos.push(x+(w-r)*sin(a),y,z+(d-r)*cos(a))
+   const f=petal(a,lobes)
+   pos.push(x+(w*f-r)*sin(a),y,z+(d*f-r)*cos(a))
    tone.setHex(c);colors.push(tone.r,tone.g,tone.b)
    uv.push(i/segments*48,y+Math.max(0,r))
    let l=k-profile.length
@@ -46,14 +53,14 @@ function geometry(pos,idx){
 }
 function attribute(g,name,data,n){g.setAttribute(name,new T.Float32BufferAttribute(data,n))}
 export function waterworks(ancient,pools,jets,lake){
- let time={value:0},dusk={value:0}
+ let time={value:0},dusk={value:0},hour={value:-1}
  // One mirror for every basin at this elevation. Exclude the lake to prevent nested reflections.
  let vertices=[],coords=[],faces=[]
- for(let [x,z,w,d] of pools){
+ for(let [x,z,w,d,lobes] of pools){
   let start=vertices.length/3
   vertices.push(x,-z,0);coords.push(0,0)
   for(let j=0;j<=192;j++){
-   let a=tau*j/192;vertices.push(x+(w-.307)*cos(a),-z+(d-.307)*sin(a),0);coords.push(cos(a),sin(a))
+   let a=tau*j/192,f=petal(a,lobes);vertices.push(x+(w*f-.307)*cos(a),-z+(d*f-.307)*sin(a),0);coords.push(cos(a),sin(a))
    if(j)faces.push(start,start+j,start+j+1)
   }
  }
@@ -98,17 +105,21 @@ export function waterworks(ancient,pools,jets,lake){
  }`
  // Launch velocities satisfy the ballistic equation with the specified apex and impact point.
  const pts=[],uv=[],index=[],orig=[],velocity=[],phases=[],impact=[],ringUV=[],phaseRing=[],ri=[]
+ const groups=[]
  let seed=53
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const drop=(p,v,life,delay,w,fade,kind)=>{
   orig.push(p.x,p.y,p.z);velocity.push(...v);phases.push(life,delay,w,fade);impact.push(kind)
  }
- for(let [a,end,h] of jets){
-  let b=end.clone();b.y=level+.006
-  let height=Math.max(a.y,b.y)+Math.max(.21,h*.81)
+ for(let [a,end,h,slot=-1] of jets){
+  const group={slot,tri:index.length,drop:orig.length/3,ring:ri.length}
+  groups.push(group)
+  let b=end.clone();if(b.y<.65)b.y=level+.006
+  let height=Math.max(a.y,b.y)+Math.max(.006,h*.81)
   let vy=sqrt(19.62*(height-a.y)),duration=vy/9.81+sqrt(2*(height-b.y)/9.81)
   let vx=(b.x-a.x)/duration,vz=(b.z-a.z)/duration
-  let width=h>4?.046:h>2?.027:.018
+  let width=h>4?.058:h>2?.034:h<.07?.036:.021
+  const small=h<.47
   let radial=new T.Vector3(-vz,0,vx)
   if(radial.lengthSq()<.00001)radial.set(1,0,0)
   radial.normalize()
@@ -125,17 +136,17 @@ export function waterworks(ancient,pools,jets,lake){
     if(j&&i)index.push(k-8,k-7,k,k-8,k,k-1)
    }
   }
-  for(let i=0;i<130;i++){
+  for(let i=0;i<(small?26:104);i++){
    let jitter=(i%3?.059:.189),q=(rand()-.5)*jitter
    drop(a,[vx+q,vy+(rand()-.5)*jitter,vz+(rand()-.5)*jitter],duration,rand(),.018+rand()*.063,.74,0)
   }
-  for(let j=0;j<86;j++){
-   let t=rand()*tau,k=rand(),v=.31+rand()*1.07,Y=.35+2.78*k*k
+  for(let j=0;j<(small?15:64);j++){
+   let t=rand()*tau,k=rand(),v=(.31+rand()*1.07)*(small?.26:1),Y=(.35+2.78*k*k)*(small?.33:1)
    drop(b,[v*cos(t),Y,v*sin(t)],Y/4.905,rand(),.018+rand()*.053,.49+.45*rand(),1)
   }
-  for(let j=0;j<9;j++)drop(b,[(rand()-.5)*.55,rand()*.32,(rand()-.5)*.55],.54+rand()*.25,rand(),.19+.36*rand(),.106,2)
+  for(let j=0;j<(small?1:9);j++)drop(b,[(rand()-.5)*.55,rand()*.32,(rand()-.5)*.55],.54+rand()*.25,rand(),.19+.36*rand(),.106,2)
   for(let [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-   phaseRing.push(b.x+u*.86,level+.016,b.z+v*.86);ringUV.push(u,v,phase)
+   phaseRing.push(b.x+u*(small?.136:.71),b.y+.009,b.z+v*(small?.136:.71));ringUV.push(u,v,phase)
   }
   let k=phaseRing.length/3;ri.push(k-4,k-3,k-2,k-4,k-2,k-1)
  }
@@ -149,7 +160,7 @@ export function waterworks(ancient,pools,jets,lake){
  void main(){
  float v=.5+.5*cos(q.x*103.-time*23.+q.z+sin(71.*q.x-17.*time));
  float shine=pow(abs(cos(q.y*6.283+q.z)),4.);
- gl_FragColor=vec4(mix(vec3(.53,.82,.88),vec3(1.),.28+shine*.5+v*.2),(.25+shine*.27+v*.19)*(1.-q.x*q.x*.64));
+ gl_FragColor=vec4(mix(vec3(.53,.82,.88),vec3(1.),.28+shine*.5+v*.2),(.186+shine*.269+v*.191)*(1.-q.x*q.x*.64));
  }`}))
  stream.renderOrder=2;ancient.add(stream)
  const g=geometry(orig);attribute(g,'launch',velocity,3);attribute(g,'spec',phases,4);attribute(g,'kind',impact,1)
@@ -176,7 +187,22 @@ export function waterworks(ancient,pools,jets,lake){
  gl_FragColor=vec4(.83,.98,1.,foam+ring*(1.-r)*.68);
  }`}))
  foam.renderOrder=3;ancient.add(foam)
- return {time,dusk,mirror,update(t,camera){
+ // Only rebuild indices when the visitor selects a different watch.
+ groups.push({tri:index.length,drop:orig.length/3,ring:ri.length})
+ function setHour(value){
+  hour.value=value
+  for(const [geom,source,key] of [[pipe,index,'tri'],[gg,ri,'ring'],[g,null,'drop']]){
+   const visible=[]
+   for(let i=0;i<groups.length-1;i++){
+    const {slot}=groups[i]
+    if(value!==-1&&slot!==-1&&slot!==value)continue
+    for(let n=groups[i][key];n<groups[i+1][key];n++)visible.push(source?source[n]:n)
+   }
+   if(!geom.index)geom.setIndex(Array.from({length:orig.length/3},(_,i)=>i))
+   geom.index.array.set(visible);geom.index.needsUpdate=true;geom.setDrawRange(0,visible.length)
+  }
+ }
+ return {time,dusk,mirror,hour,setHour,update(t,camera){
   time.value=t
   let close=ancient.visible&&pools.some(([x,z])=>Math.hypot(camera.position.x-x,camera.position.z-z)<85)
   mirror.visible=close;stream.visible=close;mist.visible=close;foam.visible=close

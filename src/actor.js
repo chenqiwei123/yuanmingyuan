@@ -17,75 +17,88 @@ export function traveller(scene,hero=true,tone){
  shade.rotation.x=-Math.PI/2;shade.position.y=.015;shade.scale.y=.67;root.add(shade)
  if(hero)skiff(boat)
  boat.visible=false
- // The garden's static shadow atlas is cached. Keep a soft moving footprint
- // on flat paths without re-rendering every building whenever a joint moves.
  const cast=shade.clone()
- if(hero){
-  const shape=document.createElement('canvas');shape.width=128;shape.height=256
-  const pen=shape.getContext('2d')
-  pen.filter='blur(6px)';pen.fillStyle='#131921'
-  pen.beginPath();pen.moveTo(21,24);pen.lineTo(111,24);pen.lineTo(85,146);pen.lineTo(91,191);pen.lineTo(38,191);pen.lineTo(42,147);pen.closePath();pen.fill()
-  pen.beginPath();pen.ellipse(64,209,18,22,0,0,Math.PI*2);pen.fill()
-  cast.geometry=new T.PlaneGeometry(1.02,2.11)
-  cast.material=new T.MeshBasicMaterial({map:new T.CanvasTexture(shape),depthWrite:false,transparent:true,opacity:.28})
-  scene.add(cast);cast.visible=false
- }
+ if(hero){scene.add(cast);cast.visible=false}
  let phase=0;const drape=dress(body,arms,legs,hero,tone)
  const hand=new T.Object3D();hand.position.set(.032,-.619,-.015);arms[1].add(hand)
- let fingers,rest
- if(hero){
-  const sleeve=arms[1].children[0]
-  sleeve.geometry=sleeve.geometry.clone()
-  fingers=sleeve.geometry.attributes.position;rest=fingers.array.slice()
- }
- let airPose=0,previousGrip=-1
- const sole=new T.Vector3()
- return {root,boat,hand,cast,step(dt,speed,t,move,dist){
-  if(!dt&&move&&!move.air)airPose=0
-  phase+=dt*speed*2.23
-  let v=Math.min(1,speed*.42)
-  legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(phase+i*Math.PI)*(hero?.334:.35)*v;arms[i].rotation.x=-leg.rotation.x*.81+.08})
+ // Blend across the elbow instead of pivoting a straight sleeve at the shoulder.
+ const sleeves=arms.map((arm,i)=>{
+  const mesh=arm.children[0],g=mesh.geometry=mesh.geometry.clone()
+  const p=g.attributes.position,n=g.attributes.normal,base=p.array.slice(),norm=n.array.slice()
+  const weight=Float32Array.from({length:p.count},(_,j)=>T.MathUtils.smoothstep(-p.getY(j),.19,.37))
+  return (angle,grip)=>{
+   const c=Math.cos(angle),s=Math.sin(angle)
+   for(let j=0;j<p.count;j++){
+    const w=weight[j]
+    if(!w)continue
+    const idx=j*3,x=base[idx],y=base[idx+1],z=base[idx+2]
+    const f=T.MathUtils.clamp((-y-.598)/.062,0,1)*grip
+    const dy=y+.282+.034*f*f
+    p.setXYZ(j,x-f*.029,y+w*(c*dy-s*z-.282-y),z+w*(s*dy+(c-1)*z))
+    const ny=norm[idx+1],nz=norm[idx+2]
+    n.setXYZ(j,norm[idx],ny+w*((c-1)*ny-s*nz),nz+w*(s*ny+(c-1)*nz))
+   }
+   p.needsUpdate=n.needsUpdate=true
+   if(i)hand.position.set(.032,-.282-.337*c+.015*s,-.337*s-.015*c)
+  }
+ })
+ let airPose=0,v=0,rest=0,relax=0
+ const sole=new T.Vector3(),{lerp}=T.MathUtils
+ return {root,boat,hand,cast,body,step(dt,speed,t,move,dist){
+  const {air=false,grip=0,h,land=0,foot}=move||{}
+  if(!dt){airPose=Number(air);v=0;phase=rest=0}
+  rest=air||speed>.02||grip>.02?0:rest+dt
+  const running=T.MathUtils.smoothstep(speed,3.8,7.2)
+  v+=(Math.min(1,speed*.7)-v)*(1-Math.exp(-dt*14))
+  phase+=dt*(4.76+Math.min(speed,4)*1.25+running*3.45)*v
+  airPose+=(Number(air)-airPose)*(1-Math.exp(-dt*19))
+  const bend=.055*Math.sin(land/.19*Math.PI),swing=Math.sin(phase),breath=Math.sin(t*2.17)
+  body.position.y=.024*(1-Math.abs(swing))*v+.0026*breath-.005+airPose*.023-bend
+  const pause=T.MathUtils.smoothstep(rest,.45,1.5)*(1-v)
+  relax+=((pause*(.72+.28*Math.sin(t*.82)))-relax)*(1-Math.exp(-dt*10))
+  if(!dt)relax=0
+  const idle=relax*(1-grip)
+  body.position.x=.016*Math.cos(phase)*v+.007*Math.sin(t*.93)+.019*idle
+  body.rotation.x=-.014*speed-.046*airPose-bend
+  body.rotation.y=-.081*swing*v+.022*Math.sin(t*1.28)
+  body.rotation.z=.028*v*Math.cos(phase)+.012*Math.sin(.95*t)
+  for(let i=0;i<2;i++){
+   const arm=arms[i],leg=legs[i],side=i?1:-1,carry=i?grip:0
+   const a=phase+i*Math.PI,stride=Math.sin(a)*v
+   const flex=Math.max(0,Math.cos(a+.43))*v
+   const knee=flex*flex*(.39+.32*running)+airPose*(i?.57:.29)
+   leg.rotation.y=-body.rotation.y
+   leg.rotation.x=lerp(stride*(.401+.163*running),i?.48:-.36,airPose)-knee*.48
+   leg.position.y=.77+airPose*(i?.088:.047)+.086*knee-.042*stride*stride
+   const shoe=leg.children[0]
+   shoe.rotation.x=-.52*knee+.17*Math.max(0,Math.cos(a+1.42))*v
+   shoe.position.z=.47*shoe.rotation.x
+   arm.rotation.z=side*lerp(.114+.019*breath+.029*v+.64*airPose,.238,carry)
+   arm.rotation.x=lerp(lerp(-stride*(.285+.175*running)-.078+.021*breath,i?.55:-.54,airPose),.427+.03*Math.sin(t*3.9),carry)
+   arm.rotation.y=-side*(.071+.16*carry)
+   arm.position.y=1.322+.006*Math.cos(a)*v+.002*breath
+   // Bring the hands up gradually when pausing to look at a view.
+   const settle=hero?idle:.16+.04*Math.sin(t)
+   arm.rotation.order='YXZ'
+   arm.rotation.x+=settle*(.186+.056*side)
+   arm.rotation.y+=side*.739*settle
+   arm.rotation.z-=side*.088*settle
+   arm.position.y-=.015*settle*(i?.33:1)
+   const elbow=.19+.832*settle+.038*Math.cos(t*1.82+i)+.42*running+.215*Math.max(0,-stride)+.27*airPose
+   if(hero||dist<19)sleeves[i](lerp(elbow,1.109+.032*breath,carry),carry)
+   if(move&&!air&&!boat.visible){
+    sole.set(0,-.765,-.058)
+    shoe.localToWorld(sole)
+    const rise=foot(sole.x,sole.z)-sole.y
+    if(rise>0&&rise<.37)leg.position.y+=rise
+   }
+  }
   drape(phase,v,t,airPose,dist)
-  body.position.y=.011*Math.abs(Math.sin(phase))*v+.003*Math.sin(t*2.3)-.013
-  body.rotation.x=-.014*speed
   if(move){
-   let {air,velocity,grip,h,land,foot}=move
-   airPose+=((air?1:0)-airPose)*(1-Math.exp(-dt*19))
-   const bend=.065*Math.sin(land/.19*Math.PI)
-   body.rotation.x-=.046*airPose+bend
-   body.position.y+=airPose*.041-bend
-   for(let i=0;i<2;i++){
-    const arm=arms[i],leg=legs[i],side=i?1:-1
-    leg.rotation.x=T.MathUtils.lerp(leg.rotation.x,i?.34:-.29,airPose)
-    leg.position.y=.77+airPose*(i?.079:.042)
-    arm.rotation.z=side*(.082+.9*airPose)
-    arm.rotation.x=T.MathUtils.lerp(arm.rotation.x,i?.91:-.45,airPose)
-    if(i){
-     arm.rotation.x=T.MathUtils.lerp(arm.rotation.x,1.42+.04*Math.sin(t*3.9),grip)
-     arm.rotation.z=T.MathUtils.lerp(arm.rotation.z,.29,grip)
-     arm.rotation.y=-.48*grip
-    }
-    if(!air&&!boat.visible){
-     sole.set(0,-.755,-.09)
-     leg.localToWorld(sole)
-     let rise=foot(sole.x,sole.z)-sole.y
-     if(rise>0&&rise<.37)leg.position.y+=rise
-    }
-   }
-   if(grip!==previousGrip){
-    for(let i=0;i<fingers.count;i++){
-     let x=rest[3*i],y=rest[3*i+1],z=rest[3*i+2],f=Math.max(0,(-y-.598)/.062)
-     if(f)fingers.setXYZ(i,x-grip*f*.031,y+grip*f*f*.036,z)
-    }
-    fingers.needsUpdate=true;previousGrip=grip
-   }
    shade.position.y=.016+h-root.position.y
    const flat=!boat.visible&&Math.abs(foot(root.position.x+.55,root.position.z-.7)-h)<.02
-   cast.visible=flat&&root.visible
-   const shift=.83+Math.max(0,root.position.y-h)
-   cast.rotation.set(-Math.PI/2,0,2.484)
-   cast.position.set(root.position.x+.61*shift,h+.009,root.position.z-.79*shift)
-   cast.material.opacity=.285/(1+Math.max(0,root.position.y-h))
+   cast.visible=flat
+   cast.position.set(root.position.x+.71,h+.009,root.position.z-.91)
    shade.material.opacity=.69/(1+Math.max(0,root.position.y-h)*2.4)
   }
   boat.rotation.z=.024*Math.sin(t*2.6)
@@ -124,8 +137,10 @@ export function populate(scene){
    let q=(offset+t*1.13/len)%2,k=q>1?2-q:q
    npc.root.position.set(x+(X-x)*k,.047,z+(Z-z)*k)
    npc.root.visible=pos.distanceTo(npc.root.position)<65
-   npc.root.rotation.y=Math.atan2(x-X,z-Z)+(q>1?Math.PI:0)
-   if(npc.root.visible)npc.step(dt,1.65,t+offset,null,pos.distanceTo(npc.root.position))
+   const turn=Math.min(k,1-k)*len
+   const side=T.MathUtils.smoothstep(turn,0,.72)
+   npc.root.rotation.y=Math.atan2(x-X,z-Z)+Math.PI*((q>1?1:0)+(q>1?-1:1)*(k>.5?1:-1)*(1-side)*.5)
+   if(npc.root.visible)npc.step(dt,1.13*side,t+offset,null,pos.distanceTo(npc.root.position))
   })
   flock.position.set(-23+89*Math.cos(.077*t),19+Math.sin(t*.44)*1.44,7+75*Math.sin(t*.077))
   flock.rotation.y=-.077*t+Math.PI

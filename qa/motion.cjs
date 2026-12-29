@@ -43,6 +43,14 @@ module.exports=async({p,fs})=>{
    run('KeyW',18)
    verify(w.state.pos[2]<place.z-8.7&&!w.state.blocked,'gate '+place.name)
   }
+  // Walk between both abutments of the nine-arch bridge without changing to a boat.
+  w.stand(-477,337)
+  for(let i=-23;i<=24;i++){
+   run('KeyD',1)
+   const [x,y,z]=w.state.pos
+   verify(Math.abs(x+453-i)<.01&&!w.state.blocked&&!w.state.boating,'bridge position '+[x,y,z])
+   if(Math.abs(i)<23.5)verify(Math.abs(y-(.17+1.35*(1-(2*i/47)**2)))<.024,'bridge elevation '+[i,y])
+  }
   // All 38 pick-ups must have a reachable support surface, including island approaches.
   for(const [i,l] of w.player.lamps.entries()){
    w.stand(l.home.x,l.home.z)
@@ -75,7 +83,7 @@ module.exports=async({p,fs})=>{
   w.eraSet(false)
   return {steps,errors,height}
  })
- fs.writeFileSync('qa/v3/steps.json',JSON.stringify(report,null,2))
+ fs.writeFileSync('qa/v5/steps.json',JSON.stringify(report,null,2))
  console.log('Flights',report.steps.length,'peak',report.height,'Errors',report.errors.length,report.errors.slice(0,10))
- if(report.errors.length)throw Error('See qa/v3/steps.json')
+ if(report.errors.length)throw Error('See qa/v5/steps.json')
 }

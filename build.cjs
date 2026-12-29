@@ -1,5 +1,5 @@
 const fs=require('fs'),esbuild=require('esbuild')
-const js=esbuild.buildSync({entryPoints:['src/main.js'],bundle:true,loader:{'.jpg':'dataurl','.png':'dataurl'},write:false,format:'iife',target:'es2020',minify:true,legalComments:'none'}).outputFiles[0].text
+const js=esbuild.buildSync({entryPoints:['src/main.js'],bundle:true,loader:{'.jpg':'dataurl','.hdr':'dataurl','.png':'dataurl'},write:false,format:'iife',target:'es2020',minify:true,legalComments:'none'}).outputFiles[0].text
 const read=f=>fs.readFileSync(f,'utf8')
 let html=read('src/index.html').replace('/*CSS*/',()=>read('src/style.css')).replace('/*JS*/',()=>js)
 html=html.replace('</html>',()=>'<!--\n'+read('node_modules/three/LICENSE')+'-->\n</html>')

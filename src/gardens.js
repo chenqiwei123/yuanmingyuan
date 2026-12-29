@@ -1,4 +1,5 @@
-import {places,parcels,regionAt,bridges} from './park.js'
+import {fieldHouse,lotusBridge} from './watercourts.js'
+import {places,parcels,regionAt,bridges,bridgeProfile} from './park.js'
 export function gardens(plan,kit){
  const {screen,timber,furnishings,detail,ao,scholar,bed,flower,reed,lotus,platform,frieze,hang,local,box,beam,hip,rail,stone,tree,sign,block,pave,cyl,ball,rand,pavilion,stair,layer,meshZone,ancient,common,ruins}=kit
  const {sin,cos,PI}=Math
@@ -22,7 +23,8 @@ export function gardens(plan,kit){
  }
  // Individual polychrome schemes, chosen for readability at game scale.
  const styles={
-  '九洲清晏':[0x9b472f,0x244649,0x87632c],'敷春堂':[0x865127,0x425454,0x184b47],
+  '圆明园':[0x98352b,0x1a4843,0x3a4c50],'奉三无私':[0x83502c,0x4e3828,0x4c5354],
+  '九洲清晏':[0x247052,0x143934,0x3b4e4d],'敷春堂':[0x865127,0x425454,0x184b47],
   '长春仙馆':[0x665036,0x254842,0x356a65],'正觉寺':[0x9b321f,0x442623,0x523633],
   '如园':[0x6b4127,0x1f4147,0x253c39],'武陵春色':[0x693c2e,0x404641,0x226150],
   '天然图画':[0x684433,0x30453f,0x334e53],'西峰秀色':[0x883327,0x474039,0x804423],
@@ -52,7 +54,8 @@ export function gardens(plan,kit){
    for(let k of [-1,1]){
     let z=k*d*.5
     block(x,z,.46,.46,h+.8)
-    cyl(x,.8+h/2,z,.211,h,0xffe8cd,.94,24,.211,timber)
+    if(plaque==='九洲清晏')cyl(x,.8+h/2,z,.211,h,0x9c2e1d,.94,24)
+    else cyl(x,.8+h/2,z,.211,h,plaque==='奉三无私'?0xe8bd81:0xffe8cd,.94,24,.211,timber)
     cyl(x,.98,z,.31,.28,stoneColor,1.18)
     cyl(x,h+.29,z,.275,.34,blue)
     if(i===n)continue
@@ -134,9 +137,22 @@ export function gardens(plan,kit){
   }
  }
  function court(p,imperial){
-  hall(imperial?7:5,imperial?11:9,imperial?5.4:4.82,imperial?0xb98938:green,false,imperial,p.name)
+  const axis=p.name==='九洲清晏'
+  if(axis){
+   pave(0,-11,24,48,stoneColor,.033)
+   hall(5,8.8,5.22,slate,false,false,'圆明园')
+   local(0,-15,0,()=>hall(5,7.31,4.63,slate,false,false,'奉三无私'))
+   local(0,-30,0,()=>hall(5,8.35,5.04,green,false,false,p.name))
+   for(let k of [-1,1]){
+    scholar(8.22*k,.91,-22.37,1.126,1.92,.991,k*.67)
+    stone(7.3*k,.17,-22.45,1.14,.76,.89,0xa79b84)
+    tree(12.87*k,-21.76,5.7,false,0x78813b)
+    tree(14.07*k,-27.52,6.6,false,0x577446)
+    bed(6.07*k,-22.2,1,8,.84)
+   }
+  }else hall(imperial?7:5,imperial?11:9,imperial?5.4:4.82,imperial?0xb98938:green,false,imperial,p.name)
   for(let k of [-1,1])local((imperial?21:17)*k,3,-k*PI*.5,()=>hall(3,5.1,3.3,slate))
-  local(0,-14,0,()=>hall(3,5,3.41,green))
+  if(!axis)local(0,-14,0,()=>hall(3,5,3.41,green))
   if(imperial)for(let k of [-1,1]){
    rail(k*8,6.5,8,.88)
    block(k*8,6.5,8,.21,1.81)
@@ -213,12 +229,7 @@ export function gardens(plan,kit){
     case 'wind':
      for(let j=0;j<4;j++)local(0,0,j*PI/2,()=>{lowWing(0,-6,PI/2,12);lowWing(7.35,-10,0,10.5)})
      sign(name,0,3.11,12.68,3.63,.84);break
-    case 'cross':
-     for(let j=-1;j<=1;j++){
-      lowWing(0,j*12,0,28)
-      for(let k of [-1,1])lowWing(j*12,k*6,PI/2,8)
-     }
-     sign(name,0,3.2,14.5,3.4,.9);break
+    case 'cross':fieldHouse(kit);break
     case 'fairy':
      for(let i=-1;i<=1;i++){
       local(i*18,-10,0,()=>hall(3,6,5.1,0x478477,false,true,i===0?name:''))
@@ -239,8 +250,8 @@ export function gardens(plan,kit){
     case 'lotus':case 'open':case 'tower':
      hall(5,7,5,slate,false,true,name)
      for(let k of [-1,1])littlePavilion(k*15,name==='平湖秋月'?5:-3,'',name==='上下天光'?6.47:4.55)
-     if(type==='lotus')for(let i=0;i<216;i++){
-      let X=sin(i*2.4)*(18+8*sin(i)),Z=cos(i*2.4)*(22+5*cos(i))
+     if(type==='lotus')for(let i=0;i<412;i++){
+      let X=sin(i*2.4)*(6+15*sin(i)),Z=(i%2?13.4:28.3)+cos(i*2.4)*(2.46+sin(i*4)*1.37)
       if(plan.wet(x+X,z+Z))lotus(X,Z,.55+sin(i*4)*.16,i%5===0)
      }
      break
@@ -274,7 +285,8 @@ export function gardens(plan,kit){
    furnishings.push(detail.courtDetail(p,places.indexOf(p)))
    layer(common)
    for(let k of [-1,1])for(let j=0;j<9;j++){
-    let X=k*(width*.54+rand()*6),Z=rand()*24-11
+    const clearance=({cross:21,wind:18,tower:21,lotus:21,open:21,court:24,rocks:18,temple:26,village:22})[type]||width*.54
+    let X=k*(clearance+rand()*6),Z=rand()*24-11
     if(!plan.wet(x+X,z+Z)&&!(Math.abs(X)<19&&Z>5)&&!(type==='rocks'&&X>0))tree(X,Z,4+rand()*6)
     if(j<2&&plan.wet(x+X,z+Z))lotus(X,Z,.58,j===0)
    }
@@ -283,9 +295,10 @@ export function gardens(plan,kit){
  for(let [x,z,len,a] of bridges){
   meshZone(x,z)
   local(x,z,a,()=>{
+   if(x===-453)return lotusBridge(len,kit)
    let last
    for(let j=0;j<=len;j++){
-    let t=j/len-.5,y=.17+1.35*(1-4*t*t)
+    let t=j/len-.5,y=bridgeProfile(t*len,len)
     box(0,y-.13,t*len,5.5,.26,1.02,0xcca875)
     for(let k of [-1,1]){
      if(j%2===0){cyl(k*2.56,y+.12,t*len,.13,1.84,red);cyl(k*2.56,y+.998,t*len,.17,.135,0xd09d5c)}
@@ -320,7 +333,7 @@ export function gardens(plan,kit){
    }
    continue
   }
-  if(places.some(p=>Math.hypot(p.x-x,p.z-z)<22))continue
+  if(places.some(p=>Math.hypot(p.x-x,p.z-z)<(p.type==='cross'||p.type==='imperial'?39:p.type==='lotus'?53:23)))continue
   meshZone(x,z)
   tree(x,z,4+rand()*11,true)
   if(!plan.wet(x+2,z-2)&&rand()>.43)tree(x+2,z-2,1.6+rand()*4,true)

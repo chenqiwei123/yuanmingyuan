@@ -4,7 +4,7 @@ import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
-folder=Path(__file__).resolve().parent.parent/'qa'/'v4'
+folder=Path(__file__).resolve().parent.parent/'qa'/'v5'
 frames=[folder/'frames'/f'{i:03}.jpg' for i in range(288)]
 assert all(f.is_file() for f in frames)
 seq=scene.sequence_editor_create()

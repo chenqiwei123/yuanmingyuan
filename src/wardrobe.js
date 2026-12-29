@@ -40,18 +40,31 @@ function brocade(){
   for(let i=0;i<6;i++)leaf(x,y,i*pi/3+.27,.18*r,.32*r,'#f3bc66')
   leaf(x,y+2,0,3,2,'#79362a')
  }
- for(let row=0;row<9;row++)for(let j=0;j<8;j++){
-  c.save();c.translate((j+.5*(row%2))*192,134+row*134)
-  c.globalAlpha=row===1||row===4||row===8?.92:.34
-  c.strokeStyle='#82602e';c.lineWidth=2.4
-  c.beginPath();c.moveTo(-93,35);c.bezierCurveTo(-32,46,-28,-63,55,-37);c.quadraticCurveTo(92,-18,60,9);c.stroke()
-  for(let i=0;i<6;i++)leaf(-75+i*13,33-i*9,(i%2?1:-1)*1.18,5,15,i%2?'#476358':'#987837')
-  flower(19,-38,16,'#be6453');flower(56,8,10,'#c49651');flower(-54,19,9,'#f4dc95')
+ // Separate sprays and paired wings instead of horizontal tiling at the bust.
+ for(let i=0;i<52;i++){
+  const x=90+i%7*221+46*Math.cos(i*4),y=134+Math.floor(i/7)*166+52*Math.sin(i*6.7)
+  c.save();c.translate(x,y);c.rotate(1.45*Math.cos(i*2.9))
+  c.globalAlpha=.77
+  if(i%4===1){
+   for(let k of [-1,1]){
+    leaf(0,0,k*.96,13,22,'#3c6073');leaf(0,0,k*2.11,11,14,'#956137')
+    leaf(0,-2,k*.96,8,18,'#c7a051');leaf(2*k,0,k*2.11,7,12,'#899e9e')
+    for(let j=0;j<4;j++)leaf(k*(13+j*6),-15-j*2,0,1.7,2,'#583e2a')
+    c.strokeStyle='#604632';c.lineWidth=1.7;c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(0,-19,k*9,-24);c.stroke()
+   }
+   leaf(0,13,0,3,11,'#533e2c')
+  }else{
+   c.strokeStyle='#716641';c.lineWidth=2
+   c.beginPath();c.moveTo(-38,48);c.quadraticCurveTo(26,19,6,-34);c.moveTo(-16,34);c.quadraticCurveTo(-34,9,-27,-7);c.stroke()
+   for(let k=0;k<4;k++)leaf(9-k*k*3,-12+k*12,(k%2?1:-1)*1.2,5,15,k%2?'#355d55':'#77834c')
+   leaf(-24,16,-1.12,5.3,12,'#607454')
+   flower(5,-33,17+i%8,['#b44343','#e3b569','#994654'][i%3])
+   flower(-27,-7,10,'#e1937c');flower(32,-1,8,'#c6974d')
+  }
   c.restore()
  }
- for(let v of [.133,.171,.52,.54,.863]){
-  let y=1536*(1-v)
-  for(let i=0;i<48;i++){c.strokeStyle='#be8a45';c.lineWidth=3;c.strokeRect(i*32,y,27,14);c.strokeRect(i*32+7,y+4,12,5)}
+ for(let i=0;i<48;i++){
+  c.strokeStyle='#dcad66';c.lineWidth=2.7;c.strokeRect(i*32,1331,27,21);c.strokeRect(i*32+7,1336,13,10)
  }
  return new T.CanvasTexture(el)
 }
@@ -61,8 +74,16 @@ function material(map,r=.58,extra={}){
  if(typeof map==='string'){map=loader.load(map);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4}
  return new T.MeshStandardMaterial({map,roughness:r,vertexColors:true,side:T.DoubleSide,...extra})
 }
-const mats={face:material(skin,.67,{emissive:0x321d17,emissiveIntensity:.46}),eyes:material(eyes,.18),lashes:material(lashes,.6,{alphaTest:.19}),brows:material(brows,.69,{alphaTest:.04,transparent:true,opacity:.88}),
- hair:material(null,.514),pin:material(null,.32,{metalness:.21}),shoe:material(null),robe:material(thread,.56)}
+const mats={face:material(skin,.67,{emissive:0x321d17,emissiveIntensity:.46}),eyes:material(eyes,.242,{color:0xfffbf3,emissive:0x25211a}),lashes:material(lashes,.69,{alphaTest:.064,transparent:true,depthWrite:false,opacity:.81}),brows:material(brows,.69,{alphaTest:.04,transparent:true,opacity:.88}),
+ hair:material(null,.596),pin:material(null,.32,{metalness:.21}),shoe:material(null),robe:material(thread,.71)}
+// Subtle variation in skin and soft light through the edge of the cheeks.
+mats.face.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  float edge=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
+  float pore=fract(sin(dot(floor(vMapUv*3490.),vec2(.1613,1.7648)))*2153.34);
+  outgoingLight=outgoingLight*(.98+.04*pore)+edge*vec3(.052,.019,.009);
+  #include <opaque_fragment>`)
+}
 mats.brows.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
   '#include <map_fragment>\n diffuseColor.a=1.0-pow(1.0-diffuseColor.a,5.5);')
@@ -70,15 +91,23 @@ mats.brows.onBeforeCompile=shader=>{
 export function dress(body,arms,legs,hero,tone){
  const head=new T.Group()
  head.position.y=1.425;body.add(head)
+ if(!hero){
+  const k=(tone%31)/30
+  head.scale.set(.943+k*.106,.975+.052*(1-k),.989+.026*k)
+ }
  function part(parent,id,mat=mats[id]){
   let g=meshData(id)
   if(tone&&mat===mats.robe){
    g=g.clone()
    const c=g.attributes.color,base=new T.Color(tone)
-   for(let i=0;i<c.count;i++)if(c.getZ(i)>c.getX(i)*1.02){
+   for(let i=0;i<c.count;i++)if(c.getZ(i)>c.getX(i)*1.02&&c.getY(i)>.19){
     const a=c.getY(i)
-    c.setXYZ(i,base.r*3*a,base.g*3*a,base.b*3*a)
+    c.setXYZ(i,base.r*1.5*a,base.g*1.5*a,base.b*1.5*a)
    }
+  }
+  if(!hero&&(mat===mats.face||mat===mats.hair)){
+   mat=mat.clone()
+   mat.color.setHex(id==='face'?[0xf4d2bd,0xeec6a9,0xffeddf,0xffe0c9][tone%4]:[0xe7cabc,0xf6ece5,0xfff3e6][tone%3])
   }
   const ob=new T.Mesh(g,mat)
   ob.receiveShadow=true;ob.name=id;parent.add(ob)
@@ -107,7 +136,7 @@ export function dress(body,arms,legs,hero,tone){
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const robe=part(body,'robe')
  let base=robe.geometry.attributes.position.array.slice()
- if(hero)robe.geometry=robe.geometry.clone()
+ robe.geometry=robe.geometry.clone()
  arms.forEach((a,i)=>{
   part(a,i?'right':'left',mats.robe)
   part(legs[i],'shoe')
@@ -117,20 +146,26 @@ export function dress(body,arms,legs,hero,tone){
    const blink=1-T.MathUtils.smoothstep(Math.abs((t%4.23)-3.51),.015,.126)
    for(const ob of blinking)ob.morphTargetInfluences[0]=blink
   }
-  head.rotation.y=.056*Math.sin(1.6*t)+.049*v*Math.cos(phase)
-  head.rotation.x=.017*Math.cos(t*1.9)-.063*air
+  const glance=reduced?0:Math.sin(.83*t)*Math.sin(t*.53)
+  head.rotation.y=.224*glance+.062*v*Math.sin(phase-.25)
+  head.rotation.z=.031*Math.sin(.84*t)-body.rotation.z*.77
+  head.rotation.x=.019*Math.cos(t*1.9)-.063*air-.59*body.rotation.x
+  crown[1].position.x=.00081*glance
+  // A slight lag in the hanging beads follows the turn without moving the bun.
+  crown[5].rotation.z=.0041*Math.sin(phase-.32)*v+.0018*glance
+  crown[5].position.x=1.559*crown[5].rotation.z
   if(!hero){
    crown[0].geometry=meshData(dist>15?'faceDistant':'face')
    crown[4].geometry=meshData(dist>15?'hairDistant':'hair')
    for(let i of [1,2,3,5])crown[i].visible=dist<=15
    if(dist>24)return
   }
-  const p=robe.geometry.attributes.position,stride=Math.sin(phase)*v
+  const p=robe.geometry.attributes.position,stride=Math.sin(phase-.21)*v
   for(let i=0;i<p.count;i++){
    const x=base[i*3],y=base[i*3+1],z=base[i*3+2]
    if(y>.9)continue
    const f=Math.max(0,(.86-y)/.74),flow=(1-air)*stride-air
-   p.setXYZ(i,x*(1+.05*v*f+.045*air*f),y+f*(air*.049+Math.abs(stride)*.013),z*(1+f*(.215*air+.237*Math.abs(flow)))+f*(.195*flow*x/.29+.012*Math.sin(t*2+9*x)))
+   p.setXYZ(i,x*(1+.05*v*f+.045*air*f),y+f*(air*.049+Math.abs(stride)*.013),z*(1+f*(.39*air+.39*Math.abs(flow)))+f*(.203*flow*x/.27+.008*Math.sin(t*2+9*x)+.018*v*Math.cos(phase-4*y)))
   }
   p.needsUpdate=true
  }

@@ -3,6 +3,7 @@ import {bridgeY,regionAt,places} from './park.js'
 import {stops} from './story.js'
 
 export function arrival(p){
+ if(p.type==='lotus')return [-453,337,0]
  let d=p.name==='大宫门'?11:p.name==='正大光明'?14:p.type==='fairy'?28:
   ['wind','cross'].includes(p.type)?21:18
  return [p.x,p.z+d,0]
@@ -12,7 +13,16 @@ function handLantern(){
  const group=new T.Group()
  const bronze=new T.MeshStandardMaterial({color:0x713d1e,metalness:.31})
  const gold=new T.MeshStandardMaterial({color:0xf4be63,metalness:.32})
- const silk=new T.MeshStandardMaterial({color:0xf6672e,emissive:0xce380b,roughness:.62})
+ const paper=document.createElement('canvas');paper.width=paper.height=384
+ const pen=paper.getContext('2d'),glow=pen.createLinearGradient(0,0,0,384)
+ for(const [at,c] of [[0,'#6d2010'],[.21,'#ec5722'],[.5,'#ffb24e'],[.84,'#da4518'],[1,'#872510']])glow.addColorStop(at,c)
+ pen.fillStyle=glow;pen.fillRect(0,0,384,384)
+ for(let j=0;j<384;j+=5){
+  pen.fillStyle='#6f1e1242';pen.fillRect(0,j,384,1)
+  pen.fillStyle='#fff6c71c';pen.fillRect(j,0,1,384)
+ }
+ const tex=new T.CanvasTexture(paper);tex.colorSpace=T.SRGBColorSpace
+ const silk=new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffbe77,emissiveIntensity:.63,roughness:.75})
  const light=new T.MeshBasicMaterial({color:0xffdf95})
  function shape(geo,mat,y){
   let o=new T.Mesh(geo,mat);o.position.y=y;group.add(o);return o
@@ -139,7 +149,7 @@ export function motion(scene,world,actor,toast){
   if(light){glow.position.copy(light.position);glow.position.y-=.42}
   return boat
  }
- return {update,canMove,reset,jump,grab,surface,lamps,
+ return {update,canMove,reset,jump,grab,surface,lamps,get held(){return carried},
   get cameraHeight(){return groundedAt},
   get prompt(){return air||boat||transition?'':carried?'放下提灯':nearest?'抓起提灯':''},
   get debug(){return {air,grip,velocity,carried:!!carried,lamp:(carried||nearest)?.position.toArray(),hand:actor.hand.getWorldPosition(hand).toArray(),surface:surface(pos.x,pos.z)}}}

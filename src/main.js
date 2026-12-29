@@ -1,3 +1,4 @@
+import {movingShadow} from './silhouette.js'
 import {lighting} from './illumination.js'
 import {motion,arrival} from './motion.js'
 import {plotMap,mapBody} from './atlas.js'
@@ -19,7 +20,7 @@ let hero=0,time=0
 const shots=[
  [-5,7,36,-16,6.2,98,41],
  [87,5.5,14,75,4.5,-19,62],
- [-92,4,19,-101,4.3,-15,54],
+ [-92,5,27,-101,7.2,-15,54],
  [-40,4,-17,3,5,-30,52]
 ]
 function display(t){
@@ -33,6 +34,7 @@ import {traveller,populate} from './actor.js'
 import {stops,plates,sources} from './story.js'
 const populateTick=populate(scene),actor=traveller(scene),pos=actor.root.position,keys=new Set(),pi=Math.PI
 const player=motion(scene,world,actor,toast)
+const updateShadow=movingShadow(renderer,actor,player.lamps)
 const pad=n=>String(n).padStart(2,'0'),clamp=T.MathUtils.clamp
 const icon={
  logo:'M1 21h30M4 18h24M6 18V9m5 9V9m10 9V9m5 9V9M2 7q5 1 14-5 9 6 14 5l-3 3H5ZM16 2V0M14 18v-5h4v5',
@@ -72,7 +74,7 @@ hud.innerHTML=`<div class="top"><button id="quest" data-action="quest"></button>
  <div class="actions">${[['era','era','时代 Q'],['map','map','地图 M'],['archive','book','图录 J'],['light','sky','日暮切换 T'],['photo','camera','拍照 P'],['menu','menu','菜单 Esc']].map(([id,k,n])=>`<button title="${n}" aria-label="${n}" data-action="${id}">${svg(k)}<b id="${id}Label">${id==='era'?'盛景':id==='map'?'地图':id==='archive'?'图录':''}</b></button>`).join('')}</div></div>
  <button data-action="map" title="打开地图" id="mini"><canvas width="380" height="380" id="radar"></canvas></button>
  <div class="keys"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 奔跑 <kbd>空格</kbd> 跳跃 <kbd>F</kbd> 抓握 <kbd>V</kbd> 视点</div>
- <button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
+ <button id="watch" data-action="watch" title="切换水钟时辰 Y" hidden></button><button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
 function toast(txt){clearTimeout(timer);$('toast').textContent=txt;$('toast').style.opacity=1;timer=setTimeout(()=>$('toast').style.opacity=0,1850)}
 function release(){keys.clear();drag=null;stick=[0,0];$('pad').firstChild.style.transform=''}
 function close(){dialog='';overlay.hidden=true;overlay.innerHTML='';release()}
@@ -82,7 +84,7 @@ function panel(name,label,title,content,wide=false){
 }
 function guide(){
  panel('help','游园须知','操作指南',`<div class="guide">${[
- ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或点击交互提示'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
+ ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或点击交互提示'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
  <div class="row">${act('close','知道了','primary')}${act('full','切换全屏')}</div>`)
 }
 function archive(i=0){
@@ -91,7 +93,7 @@ function archive(i=0){
  let body=i===7?`<div class="folio"><div><img data-action="zoom6" src="${imageURL(6)}" alt="大水法遗址实景"><small>摄于 2019 年 8 月 4 日　/　一懒众山小<br><a rel="noopener" target="_blank" href="https://commons.wikimedia.org/wiki/File:圆明园大水法遗址图.jpg">《圆明园大水法遗址图》↗</a>　<a rel="noopener" target="_blank" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 ↗</a>　缩略版，未改图</small></div>
   <div><p>石拱下已经透空。对照《大水法正面》，可以从拱顶的卷纹、右侧石柱和低处的弧形残件辨认喷泉的轮廓。后方高台上的断柱属于远瀛观。</p><p class="small">${refs([11,6])}</p>${act('tab4','对照清代图版','primary')}</div></div>`:i===8?`<p>圆明园由圆明、长春、绮春三园组成，占地约 350 公顷。1860 年 10 月，英法联军劫掠并焚毁圆明园，此后园内建筑又经历了拆取和流失。今天的遗址公园保护了仍存的山水、台基与石构遗迹。</p>
  <p>乾隆十年刊刻的《御制圆明园四十景诗》记录了中式园林诸景。此处采用的六幅西洋楼铜版画出自另一组二十景图，绘制于 1781 至 1786 年间。点击图版可查看大图。</p>
- <p class="small">三园全图按代表性景群绘制，西洋楼为主要细化区，其他园景使用可复用的建筑构件概括。建筑朝向、空间关系和特征依据图文提炼。道路、湖岸、迷宫路径、比例、色彩、植栽、生肖造型和水流均作了简化，遗址模式概括多时期遗存。海岳开襟参考复原研究，湖边码头与方亭为游玩设置。角色、行人、画师批注、收集与计时任务均为虚构。模型不用于测绘或实地导航。</p>
+ <p class="small">三园全图按代表性景群绘制，西洋楼为主要细化区，其他园景使用可复用的建筑构件概括。建筑朝向、空间关系和特征依据图文提炼。道路、湖岸、迷宫路径、比例、色彩、植栽、生肖造型和水流均作了简化，遗址模式概括多时期遗存。海岳开襟取乾隆时期形制，瓦色、树位和尺度为推断。对岸出发码头与方亭为游玩设置。月白袍的领襟与花蝶纹参考故宫藏品。角色、行人、画师批注、收集与计时任务均为虚构。模型不用于测绘或实地导航。</p>
  <div class="desc small">${refs(sources.map((_,n)=>n))}</div>`:
  `<div class="folio">${i<6?`<div><img data-action="zoom${i}" src="${imageURL(i)}" alt="${plates[i][0]}"><small>清 · 西洋楼铜版画　/　点击放大　 <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${plates[i][2]}">公共领域图版 ↗</a></small></div>`:`<div><p>乾隆时期的长春园里，湖中圆岛与北面的西洋楼，是两种不同的赏水方式。前者借船移动视线，后者常把人安放在一个等待水花升起的位置。</p><p>从北岸向南行舟，试着把牌楼、方亭和主阁依次收入眼中。</p></div>`}
  <div><p>${s.text}</p><p class="desc small">${refs(s.refs)}</p>${playing?act('go'+stops.indexOf(s),'前往此景','primary'):act('tab8','查阅来源')}</div></div>`
@@ -102,8 +104,22 @@ function questUI(){
  $('quest').innerHTML=free||!s?`<small>${!s?'六章已集齐':'自由游园'}</small><b>三园漫游</b><span>点击查看主线</span>`:
  `<small>主线　${pad(step+1)} / 06</small><b>${s.title}</b><span>${s.hint}</span>`
 }
+function nearClock(){
+ return !era&&Math.hypot(pos.x+15,pos.z+15)<27
+}
+function refreshClock(){
+ const watch=$('watch'),h=world.hydraulics.hour.value
+ watch.hidden=!nearClock()
+ const caption=h<0?'正午齐喷':'子丑寅卯辰巳午未申酉戌亥'[h]+'时 · '+'鼠牛虎兔龙蛇马羊猴鸡狗猪'[h]+'首'
+ if(watch.dataset.hour!==String(h)){
+  watch.dataset.hour=h
+  watch.innerHTML='<kbd>Y</kbd> 水钟　'+caption+'　›'
+ }
+ return caption
+}
 function eraSet(v){
  era=v;world.ancient.visible=!v;world.ruins.visible=v
+ refreshClock()
  if(playing&&hit(pos.x,pos.z)){
   outer:for(let d=.45;d<30;d+=.45)for(let j=0;j<32;j++){
    let x=pos.x+d*Math.cos(j*pi/16),z=pos.z+d*Math.sin(j*pi/16)
@@ -120,8 +136,10 @@ function setPos(i){
  const [x,z,a]=stops[i].spawn
  pos.set(x,.08,z);yaw=a;pitch=.22;radius=5.1;mode=0;actor.root.rotation.y=-yaw
  player.reset()
+ if(i===0)pitch=.043
  if(i===1)pitch=.47
  if(i===2||i===3){pitch=.1;radius=6.8}
+ if(i===2&&world.hydraulics.hour.value!==-1)world.hydraulics.setHour(-1)
  if(i===4){yaw=0;pitch=.04;mode=1}
  if(i===5){yaw=pi;pitch=.08}
 }
@@ -138,7 +156,7 @@ function complete(){
  panel('done','卷 '+pad(step)+'　/　'+(step===6?'全卷完成':'已收录'),step===6?'水法遗梦 · 卷成':s.name,`<p>${s.tale}</p><p class="small desc">${step===6?'六章已完成。你可以自由游园，按 P 拍摄无界面的园景。':'下一章　'+stops[step].title+'　·　'+stops[step].hint}</p><div class="row">${act('close',step===6?'继续漫游':'继续寻迹','primary')}${act('map','打开地图')}${act('tab'+(s.plate??6),'查阅图录')}</div>`)
 }
 function use(){
- if(near<0&&nearbyPark){let p=nearbyPark;let ref=({'方壶胜境':16,'万方安和':17,'杏花春馆':18,'鉴碧亭':19,'涵秋馆':20,'凤麟洲':21,'含经堂':22,'狮子林':23,'如园':24})[p.name]??14;panel('visit',regions[p.region]+'　/　游园札记',p.name,'<p>'+p.note+'</p><p class="small desc">此处为景观示意。建筑和地形作了概括，按 V 可切换俯瞰视角。<br>'+refs([ref])+'</p><div class="row">'+act('close','继续游园','primary')+act('map','三园舆图')+'</div>');return}
+ if(near<0&&nearbyPark){let p=nearbyPark;let ref=({'方壶胜境':16,'万方安和':17,'杏花春馆':18,'鉴碧亭':19,'涵秋馆':20,'凤麟洲':21,'含经堂':22,'狮子林':23,'如园':24,'九洲清晏':26})[p.name]??14;panel('visit',regions[p.region]+'　/　游园札记',p.name,'<p>'+p.note+'</p><p class="small desc">此处为景观示意。建筑和地形作了概括，按 V 可切换俯瞰视角。<br>'+refs([ref])+'</p><div class="row">'+act('close','继续游园','primary')+act('map','三园舆图')+'</div>');return}
  if(near<0)return
  let s=stops[near]
  if(near!==step||free)return archive(s.plate??6)
@@ -148,7 +166,7 @@ function use(){
 function showTask(){
  if(step===6)return menu()
  const s=stops[step]
- panel('task','主线　/　'+pad(step+1)+' · 06',s.title,`<p>${s.hint}。</p><p>${['走到两座八角亭之间，在喷泉南侧停下。','从南门进阵，沿环道向东或向西找缺口，再交替转向南北和东西。按 V 两次可俯瞰迷宫。','向西的主楼正门前有一对弧形台阶。找一找哪只生肖代表午时。','从海晏堂南侧道路向东走，到成对水塔之间向北转。','从喷泉向南走到石屏前，转身北望，按 Q 切换遗址。','从湖边码头向南走会自动登舟。向圆岛北面的牌楼前进，到岛上再读最后一页。'][step]}</p><div class="row">${act('resume','追踪主线','primary')}${act('map','查看地图')}${act('free','自由游园')}</div>`)
+ panel('task','主线　/　'+pad(step+1)+' · 06',s.title,`<p>${s.hint}。</p><p>${['走到两座八角楼之间，在喷泉南侧停下。','从南门进阵，沿环道向东或向西找缺口，再交替转向南北和东西。按 V 两次可俯瞰迷宫。','向西的主楼正门前有一对弧形台阶。找一找哪只生肖代表午时。','从海晏堂南侧道路向东走，到成对水塔之间向北转。','从喷泉向南走到石屏前，转身北望，按 Q 切换遗址。','从湖边码头向南走会自动登舟。向圆岛北面的牌楼前进，到岛上再读最后一页。'][step]}</p><div class="row">${act('resume','追踪主线','primary')}${act('map','查看地图')}${act('free','自由游园')}</div>`)
 }
 function finishRace(){
  racing=false;free=beforeRace;$('race').hidden=true;questUI()
@@ -223,6 +241,14 @@ function action(id){
   case 'restart':panel('restart','主线进度','从第一章重新开始？','<p>本机保存的主线章节进度将重置。</p><div class="row">'+act('reset','确认重开','primary')+act('close','取消')+'</div>');break
   case 'reset':step=0;try{localStorage.removeItem('ymystory1')}catch{}eraSet(false);begin();break
   case 'era':if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);toast(era?'遗址示意 · 历经焚毁、流失与保护':'盛景复原 · 据清代图档演绎');break
+  case 'watch':{
+   if(!nearClock()){toast('请在盛景模式下前往海晏堂查看水钟');break}
+   const h=(world.hydraulics.hour.value+2)%13-1
+   world.hydraulics.setHour(h)
+   const title=refreshClock()
+   toast(h<0?'正午 · 十二兽首齐喷':title+'喷水')
+   break
+  }
   case 'light':world.light(night=!night);toast(night?'暮色':'晴昼');break
   case 'portrait':{
    if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=4.35;toast('回到跟随视角')}
@@ -244,7 +270,7 @@ window.onkeydown=e=>{
  if(k==='Space')e.preventDefault()
  keys.add(k)
  if(e.repeat)return
- action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyO:'portrait',KeyP:'photo',KeyH:'help'})[k])
+ action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyY:'watch',KeyO:'portrait',KeyP:'photo',KeyH:'help'})[k])
 }
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=release
@@ -315,6 +341,7 @@ function walk(dt){
  let locale=regions[regionAt(pos.x,pos.z)]||'御园'
  if(nearbyPark)locale+=' · '+nearbyPark.name
  if($('locale').textContent!==locale)$('locale').textContent=locale
+ refreshClock()
  $('use').hidden=near<0&&!nearbyPark
  if(near<0&&nearbyPark){
   let prompt='<kbd>E</kbd>了解 · '+nearbyPark.name
@@ -338,6 +365,12 @@ function walk(dt){
  let text=(off&&angle<0?'← ':'')+s.name+' · '+Math.round(dist)+' m'+(off&&angle>=0?' →':'')
  if(target.firstChild.textContent!==text)target.firstChild.textContent=text
 }
+function renderView(){
+ updateShadow(player.held)
+ const p=camera.position
+ const distance=actor.root.visible?Math.hypot(p.x-pos.x,p.y-pos.y-1.54,p.z-pos.z):Infinity
+ draw(distance<2.48?distance:0)
+}
 let last=performance.now()
 function animate(now){
  requestAnimationFrame(animate)
@@ -349,7 +382,7 @@ function animate(now){
  if(!playing){actor.cast.visible=actor.root.visible=actor.boat.visible=false;display(time)}
  else {walk(dt);if(racing){elapsed+=dt;raceTime()}}
  populateTick(dt,time,playing?pos:camera.position)
- world.tick(time,camera);draw()
+ world.tick(time,camera);renderView()
 }
 // Gallery links open free exploration without changing the story save.
 function openPreview(query){
@@ -377,7 +410,7 @@ if(location.search.includes('audit'))Object.assign(window.testWorld,{
  world,actor,player,places,stops,scene,camera,renderer,eraSet,visit,setPos,
  stand(x,z,a=0){keys.clear();pos.set(x,0,z);yaw=a;actor.root.rotation.y=-a;player.reset();walk(0)},
  advance(dt){time+=dt;walk(dt);populateTick(dt,time,pos)},
- frame(){world.tick(time,camera);draw()},
+ frame(){world.tick(time,camera);renderView()},
  view(x,y,z,X,Y,Z,f=57,self=false){
   actor.cast.visible=self&&actor.cast.visible;actor.root.visible=self
   camera.fov=f;camera.position.set(x,y,z);camera.lookAt(X,Y,Z);camera.updateProjectionMatrix();camera.updateMatrixWorld()

@@ -1,3 +1,4 @@
+import {effigy} from './bronze.js'
 import * as T from 'three'
 const {sin,cos,PI}=Math
 export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,frieze,hang,hip,sign}){
@@ -99,10 +100,10 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
    })
   })
  }
- const themes=['朱门铜钉','殿前铜炉','院中茶席','临湖石灯','杏下花钵','曲翼花窗','花木影壁','庭中茶席','叠石花丛','书斋影壁','桃林石灯','楼前茶席','四院格扇','村舍茶席','叠石石灯','三台花钵','岛上石灯','月下茶席','山石影壁','荷塘石灯','刻纹影壁','湖石与芍药','茶席与盆花','朱门铜钉','叠石与花钵','朱门铜钉','岛亭石灯','寺前香炉','院中茶席','双岛石灯','枫林花钵','临水盆栽']
+ const themes=['朱门铜钉','殿前铜炉','院中茶席','临湖石灯','杏下花钵','曲翼花窗','花木影壁','庭中茶席','叠石花丛','书斋影壁','桃林石灯','楼前茶席','四天井与稻田','村舍茶席','叠石石灯','三台花钵','岛上石灯','月下茶席','山石影壁','九孔石桥与荷塘','刻纹影壁','湖石与芍药','茶席与盆花','朱门铜钉','叠石与花钵','朱门铜钉','岛亭石灯','寺前香炉','院中茶席','双岛石灯','枫林花钵','临水盆栽']
  function courtDetail(p,index){
   const {type,x,z}=p
-  const position=({gate:[6,8.3],imperial:[6,9],court:[6.3,9],temple:[6,9],rocks:[4.38,6.4],wind:[4,15.45],cross:[4.92,16.21],island:[4.3,6.88],isles:[4.6,8.3],fairy:[4.57,15.21]})[type]||[5.37,8.2]
+  const position=({gate:[6,8.3],imperial:[6,9],court:[6.3,9],temple:[6,9],rocks:[4.38,6.4],wind:[4,15.45],cross:[4.92,18.32],island:[4.3,6.88],isles:[4.6,8.3],fairy:[4.57,15.21]})[type]||[5.37,8.2]
   let [u,v]=position
   const kind=index%3
   for(let s of [-1,1]){
@@ -121,7 +122,6 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
  }
  // Individually recognizable silhouettes around the water clock.
  function zodiac(i){
-  const metal=0x513929,rim=0x86633e,black=0x281e16
   for(let side=0;side<4;side++)local(0,0,side*PI/2,()=>{
    box(0,.747,.602,.964,.862,.078,0xa79e90)
    box(0,.747,.645,.874,.785,.028,0xd6cbb8)
@@ -132,46 +132,7 @@ export function craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,fr
    for(let k of [-1,1])box(.476*k,.756,.666,.053,.906,.053,pale)
   })
   for(let y of [.18,1.287])box(0,y,0,1.29,.11,1.35,pale)
-  turned('bust',[[.47,1.38],[.452,1.51],[.365,1.64],[.41,1.75],[.42,1.86],[.33,1.96],[.23,2.11]],0,0,0,1,0x413d33,.043)
-  for(let s of [-1,1]){
-   ball(s*.246,1.872,.156,.139,.249,.131,0x494234,0,0,s*.42)
-   beam(.25*s,1.842,.272,.109*s,1.656,.345,.103,0x483e31)
-   ball(.089*s,1.673,.36,.103,.077,.073,metal)
-   beam(.224*s,1.98,.22,0,1.754,.427,.027,rim)
-  }
-  let horse=i===6,boar=i===11,dragon=i===4,rabbit=i===3,chicken=i===9,snake=i===5
-  ball(0,2.25,0,.317,horse?.444:.336,.31,metal)
-  let w=boar?.211:snake?.225:chicken?.104:.171
-  ball(0,2.188,.237,w,.163,horse?.269:.212,metal)
-  ball(0,2.201,.424,w*.89,.086,.06,boar?rim:black)
-  for(let s of [-1,1]){
-   ball(s*.168,2.313,.251,.083,.068,.065,rim)
-   ball(s*.168,2.316,.295,.041,.043,.037,black)
-   ball(s*.065,2.226,.46,.027,.026,.017,black)
-   if(!snake&&!chicken){
-    let long=rabbit?.324:horse?.153:i===10?.226:.11
-    let round=i===0||i===8
-    const y=i===10?2.267:round?2.461:2.496
-    const x=round||i===10?.295:.19
-    ball(s*x,y,0,round?.146:.099,long,.081,metal,0,0,-s*.367)
-    ball(s*x,y,.049,round?.094:.058,long*.78,.046,rim,0,0,-s*.367)
-   }
-   if(i===1||dragon||i===7){
-    beam(s*.172,2.49,0,s*.427,2.64,-.065,.091,rim,.77)
-    beam(s*.427,2.64,-.065,s*.41,2.843,-.156,.071,rim,.18)
-    if(dragon)beam(s*.33,2.593,-.041,s*.247,2.85,-.093,.044,rim,.28)
-    if(i===7)beam(s*.426,2.64,-.065,s*.438,2.407,-.16,.067,rim,.61)
-   }
-   if(i===0||i===2||dragon)for(let j=0;j<3;j++)beam(.104*s,2.19,.34,s*(.383+j*.021),2.12+j*.082,.36,.012,rim,.34)
-   if(i===2)for(let j=0;j<3;j++)ball(s*.197,2.353+j*.065,.19,.114,.024,.042,black,0,0,s*.62)
-   if(boar)beam(s*.134,2.122,.325,s*.196,2.236,.44,.043,pale,.16)
-   if(snake)ball(s*.25,2.239,-.125,.161,.301,.094,0x453d34,0,0,s*.16)
-  }
-  if(chicken){
-   for(let j=-2;j<=2;j++)ball(0,2.58-j*j*.026,j*.086,.064,.167,.074,0x90462a)
-   beam(0,2.242,.26,0,2.193,.49,.122,rim,.06)
-  }
-  if(horse)for(let j=0;j<6;j++)ball(0,2.6-j*.084,-.06-j*.052,.083,.143,.108,black)
+  effigy(stamp,i)
  }
  return {guard,ceramics,burner,screen,courtDetail,zodiac}
 }

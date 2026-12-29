@@ -9,14 +9,14 @@ export function lighting(renderer,scene,camera){
  const fullscreen=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const material=new T.ShaderMaterial({
   depthTest:false,depthWrite:false,
-  uniforms:{colorImage:{value:target.texture},zBuffer:{value:depth},pixel:{value:new T.Vector2()},inv:{value:camera.projectionMatrixInverse},focal:{value:0}},
+  uniforms:{focus:{value:0},colorImage:{value:target.texture},zBuffer:{value:depth},pixel:{value:new T.Vector2()},inv:{value:camera.projectionMatrixInverse},focal:{value:0}},
   vertexShader:`varying vec2 st;
   void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader:`varying vec2 st;
   uniform sampler2D colorImage,zBuffer;
   uniform mat4 inv;
   uniform vec2 pixel;
-  uniform float focal;
+  uniform float focal,focus;
   vec3 unproject(vec2 uv){
    vec4 p=inv*vec4(uv*2.-1.,texture2D(zBuffer,uv).x*2.-1.,1.);
    return p.xyz/p.w;
@@ -45,6 +45,17 @@ export function lighting(renderer,scene,camera){
   void main(){
    vec3 c=texture2D(colorImage,st).rgb;
    vec3 p=unproject(st);
+   if(focus>0.&&-p.z>focus+.22){
+    float blur=smoothstep(.22,2.8,-p.z-focus)*min(7.,.008/pixel.y);
+    float count=1.;
+    vec2 dir=vec2(1.,0.);
+    for(int i=0;i<25;i++){
+     dir=mat2(-.737,.676,-.676,-.737)*dir;
+     vec2 at=st+dir*sqrt((float(i)+.5)*.04)*pixel*blur;
+     if(-unproject(at).z>focus+.2){c+=texture2D(colorImage,at).rgb;count+=1.;}
+    }
+    c/=count;
+   }
    if(p.z> -110.)c*=1.-contact(p);
    float lum=dot(c,vec3(.2126,.7152,.0722));
    c=mix(vec3(lum),c,.924);
@@ -56,7 +67,8 @@ export function lighting(renderer,scene,camera){
  })
  fullscreen.add(new T.Mesh(new T.PlaneGeometry(2,2),material))
  const enabled=!new URLSearchParams(location.search).has('lite')
- return function draw(){
+ return function draw(focus=0){
+  material.uniforms.focus.value=focus
   if(!enabled){renderer.render(scene,camera);return}
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)

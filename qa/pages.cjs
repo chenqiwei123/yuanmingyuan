@@ -60,18 +60,28 @@ async function check(){
    ['?scene=海晏堂',s=>s.pos[0]===-33&&s.pos[2]===-15],
    ['?scene=观水法&era=ruins',s=>s.era&&s.near===4],
    ['?scene=方壶胜境&time=dusk',s=>s.locale==='方壶胜境'&&s.region===0],
+   ['?scene=曲院风荷',s=>s.locale==='曲院风荷'&&s.region===0&&!s.boating&&Math.abs(s.pos[1]-1.52)<.02],
    ['?scene=鉴碧亭',s=>s.locale==='鉴碧亭'&&s.region===2]
   ]){
-   const s=await visit(q)
+   await visit(q)
+   await p.waitForFunction(()=>initialGrips.length===4,null,{timeout:60000})
+   const s=await p.evaluate(()=>testWorld.state)
    assert(ok(s)&&s.step===2&&!s.blocked,q+JSON.stringify(s))
    assert(await p.locator('#hud').isVisible())
-   await p.waitForFunction(()=>initialGrips.length===4,null,{timeout:60000})
    assert.deepEqual(await p.evaluate(()=>initialGrips),[0,0,0,0],'uncommanded grip on arrival at '+q)
    assert.match(await p.locator('#quest').innerText(),/自由游园/)
    assert.equal(await p.evaluate(()=>localStorage.getItem('ymystory1')),'2')
    if(q==='?scene=海晏堂'){
     fs.mkdirSync('qa/working',{recursive:true})
     await p.screenshot({path:'qa/working/'+(live?'live':'local')+'-pages.jpg',quality:90})
+    {
+     const watch=p.locator('#watch')
+     assert.equal(await watch.getAttribute('data-hour'),'-1')
+     await watch.click()
+     assert.equal(await watch.getAttribute('data-hour'),'0')
+     await p.keyboard.press('y')
+     assert.equal(await watch.getAttribute('data-hour'),'1')
+    }
     await p.keyboard.press('o')
     assert.match(await p.locator('#toast').textContent(),/人物特写/)
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))

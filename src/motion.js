@@ -70,17 +70,30 @@ export function motion(scene,world,actor,toast){
   scene.add(lamp);lamps.push(lamp)
  }
  let velocity=0,air=false,groundedAt=0,land=0,grip=0,gesture=0,carried=null,nearest=null,boat=false
+ let emote=null
  let origin=new T.Vector3(),hand=new T.Vector3(),transition=0,releasing=null
  function reset(){
-  velocity=land=gesture=grip=transition=0;air=false;carried=releasing=null
+  velocity=land=gesture=grip=transition=0;air=false;carried=releasing=null;emote=null
   for(const l of lamps){l.position.copy(l.home);l.position.y=surface(l.position.x,l.position.z)+.717;l.rotation.set(0,0,0)}
   groundedAt=pos.y=surface(pos.x,pos.z);boat=water(pos.x,pos.z)
   nearest=null;glow.intensity=0
  }
  function jump(){
   if(air||boat)return
-  velocity=5.32;air=true;land=0
+  velocity=5.32;air=true;land=0;emote=null
  }
+ // 礼仪与休憩动作：bow 作揖、wave 招手为定时动作，sit 保持到移动或再次触发。
+ function playEmote(name){
+  if(air||boat)return false
+  if(name==='sit'){
+   emote=emote&&emote.name==='sit'?null:{name:'sit',t:0,k:0}
+   return true
+  }
+  if(!['bow','wave'].includes(name))return false
+  emote={name,t:0,dur:name==='bow'?1.7:2.1}
+  return true
+ }
+ function cancelEmote(){emote=null}
  function grab(){
   if(boat||air||transition>0)return
   if(carried){
@@ -122,9 +135,22 @@ export function motion(scene,world,actor,toast){
   if(!dt||Math.abs(pos.y-groundedAt)>1.3)groundedAt=pos.y
   transition=Math.max(0,transition-dt*2.9)
   gesture=Math.max(0,gesture-dt)
+  if((air||boat)&&emote)emote=null
+  let emoteState=null
+  if(emote){
+   emote.t+=dt
+   if(emote.name==='sit'){
+    emote.k=Math.min(1,(emote.k||0)+dt*4)
+    emoteState={name:'sit',k:emote.k}
+   }else{
+    const p=Math.min(1,emote.t/emote.dur),k=Math.sin(Math.PI*p)
+    emoteState={name:emote.name,k}
+    if(p>=1)emote=null
+   }
+  }
   const reach=carried?1:gesture>0?Math.sin(gesture*Math.PI/.66):0
   grip+=T.MathUtils.clamp(reach-grip,-dt*4.4,dt*4.4)
-  actor.step(dt,boat?0:speed,t,{grip,air,velocity,h:boat?pos.y:h,land,foot:surface})
+  actor.step(dt,boat?0:speed,t,{grip,air,velocity,h:boat?pos.y:h,land,foot:surface,emote:emoteState})
   nearest=null
   let best=1.87
   for(const l of lamps){
@@ -149,8 +175,8 @@ export function motion(scene,world,actor,toast){
   if(light){glow.position.copy(light.position);glow.position.y-=.42}
   return boat
  }
- return {update,canMove,reset,jump,grab,surface,lamps,get held(){return carried},
+ return {update,canMove,reset,jump,grab,playEmote,cancelEmote,surface,isWater:water,lamps,get held(){return carried},
   get cameraHeight(){return groundedAt},
   get prompt(){return air||boat||transition?'':carried?'放下提灯':nearest?'抓起提灯':''},
-  get debug(){return {air,grip,velocity,carried:!!carried,lamp:(carried||nearest)?.position.toArray(),hand:actor.hand.getWorldPosition(hand).toArray(),surface:surface(pos.x,pos.z)}}}
+  get debug(){return {air,grip,velocity,carried:!!carried,emote:emote?.name||null,lamp:(carried||nearest)?.position.toArray(),hand:actor.hand.getWorldPosition(hand).toArray(),surface:surface(pos.x,pos.z)}}}
 }

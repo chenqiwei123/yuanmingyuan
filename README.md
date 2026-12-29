@@ -20,6 +20,8 @@
 
 ## 走近看人物和建筑
 
+默认主角身着月白花蝶袍。也可以选择[现代女游客](https://chenqiwei123.github.io/yuanmingyuan/?avatar=girl&scene=谐奇趣)或[现代男游客](https://chenqiwei123.github.io/yuanmingyuan/?avatar=man&scene=谐奇趣)开始自由游园。
+
 按 **O** 切换到人物特写，拖动鼠标绕到侧面，滚轮可以看清发簪、耳坠与衣襟上的盘扣。再按 **O** 回到跟随视角。前往海晏堂，沿双弧梯登上平台，向两侧看石窗框、瓶形栏杆和瓦当。
 
 | 谐奇趣前的人物近景 | 海晏堂西立面与石窗套 |
@@ -41,6 +43,12 @@
 | [盛景复原 · 站在鹿犬池前](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | [遗址示意 · 寻找残存的石拱](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95&era=ruins) |
 |---|---|
 | [![大水法喷泉与背后的远瀛观](docs/gallery/fountain.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | [![同机位的大水法遗址示意](docs/gallery/ruins.jpg)](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95&era=ruins) |
+
+## 穿越入园，与画中人相遇
+
+点击「启程寻迹」会先展开一段水墨年代题签，再回到乾隆年间的御园；在观水法按 **Q** 切换盛景与遗址时，也会出现转场题签。沿西洋楼和湖岸行走，头顶金色标记的“画中人”可按 **E** 交谈：在谐奇趣向老工匠拱手作揖，在黄花阵与宫女道别，在登舟前放一盏荷花灯。三段见闻会收入暂停菜单的「奇遇手札」，进度保存在本机。
+
+按 **B / X / N** 可作揖、坐下、招手（触屏使用右下按钮），开始移动即自动结束动作。大宫门、正大光明、谐奇趣、海晏堂、大水法与海岳开襟补入了铜狮、门海铜缸和月台陈设；大宫门铜狮参照乾隆年间镀金大铜狮的记载，正大光明陈设参照清代做法与考古资料。它们均为程序化外观示意，并非文物实测复原。
 
 ## 选一条游园路线
 
@@ -72,9 +80,10 @@
 | **W A S D**、**Shift**、**空格** | 移动、奔跑、跳跃。走入湖面自动乘舟 |
 | **拖动鼠标**、**滚轮**、**V** | 环顾、缩放、切换跟随视角、第一人称与俯瞰 |
 | **O** | 切换人物特写和跟随视角 |
-| **E**、**F** | 读取线索或札记，拿起或放下橙色提灯 |
+| **E**、**F** | 读取线索、札记或与画中人交谈；拿起或放下提灯 |
+| **B / X / N** | 作揖行礼、坐下休憩、招手示意，移动自动结束动作 |
 | **Y** | 在盛景海晏堂池边切换生肖时辰与正午齐喷 |
-| **M**、**J** | 打开地图、图录与史料 |
+| **M**、**J** | 打开地图、图录与史料（奇遇手札在 Esc 菜单） |
 | **Q**、**T**、**P** | 切换时代、切换昼暮、保存园景照片 |
 | **Esc** | 暂停、重开主线或挑战黄花阵莲灯竞走 |
 
@@ -94,6 +103,6 @@ npm run build:pages
 ```
 
 - 打开 `圆明园·水法遗梦.html` 可离线游玩。静态站点位于 `dist/`，图录资源按需加载。
-- 安装 Chrome 后执行 `npm run test:pages`，可在本机回环地址验证项目子路径、图录、景点直达和存档。更多检查见[验证命令](docs/guide.md#验证命令)。
+- 安装 Chrome 后执行 `npm run test:pages`，可在本机回环地址验证项目子路径、图录、景点直达和存档；`npm test` 运行六章主线走查、操作回归与奇遇动作自测（`qa/immersion.cjs`）。更多检查见[验证命令](docs/guide.md#验证命令)。
 - 向 `main` 推送后，[GitHub Actions](https://github.com/chenqiwei123/yuanmingyuan/actions/workflows/pages.yml) 自动构建并部署站点及离线 ZIP。自行部署时，在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**。
 - 可在网址后添加 `?scene=海晏堂` 直接到访景点，也可追加 `&era=ruins` 或 `&time=dusk`。未识别的景名会回到首页。

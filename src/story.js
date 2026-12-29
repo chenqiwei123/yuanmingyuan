@@ -33,7 +33,10 @@ export const sources=[
  ['园方资料 · 园林植物',site+'ylxs/zwhh/201012/t20101206_227338.html'],
  ['北京旅游网 · 谐奇趣和菊花式喷水池','https://s.visitbeijing.com.cn/gallery/21166'],
  ['故宫博物院 ·《圆明园四十景图咏》曲院风荷','https://www.dpm.org.cn/Uploads/pdf/6177/T00167_00.pdf#page=1'],
- ['园方资料 · 澹泊宁静遗址考古发掘',site+'xw/202211/t20221107_4562127.html']
+ ['园方资料 · 澹泊宁静遗址考古发掘',site+'xw/202211/t20221107_4562127.html'],
+ ['中国人民大学清史研究所 · 大宫门与正大光明格局','http://iqh.ruc.edu.cn/old/qdhjylyjzx/xszl/ylfj/2d97c9a95a8442f7abf5b8e453d02fa3.htm'],
+ ['梦回圆明园 · 正大光明区域考古勘探报告','https://www.mhymy.com/dasl/12324.html'],
+ ['光明日报 · 对圆明园古建筑的再认识（海晏堂蓄水楼）','https://epaper.gmw.cn/gmrb/html/2020-11/07/nw.D110000gmrb_20201107_1-10.htm']
 ]
 export const plates=[
  ['谐奇趣南面','xie','South_façade_of_the_Palace_of_Harmonious_Delights_(Xieqiqu_nanmian)_(CBL_C_1608).jpg'],

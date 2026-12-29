@@ -9,21 +9,38 @@ export function movingShadow(renderer,actor,lamps){
  const ink=new T.ShaderMaterial({
   uniforms:{origin:{value:origin}},depthTest:false,depthWrite:false,side:T.DoubleSide,
   vertexShader:`uniform vec3 origin;
+   #include <skinning_pars_vertex>
    void main(){
-    vec3 p=(modelMatrix*vec4(position,1.)).xyz-origin;
+    vec3 transformed=position;
+    #include <skinbase_vertex>
+    #include <skinning_vertex>
+    vec3 p=(modelMatrix*vec4(transformed,1.)).xyz-origin;
     vec2 ground=p.xz+p.y*vec2(.67327,-.87129);
     gl_Position=vec4(ground*vec2(.4,-.4),0.,1.);
    }`,
   fragmentShader:'void main(){gl_FragColor=vec4(1.);}'
  })
  function proxy(source){
-  const mesh=new T.Mesh(source.geometry,ink)
+  const mesh=source.isSkinnedMesh?new T.SkinnedMesh(source.geometry,ink):new T.Mesh(source.geometry,ink)
+  if(source.isSkinnedMesh){
+   mesh.skeleton=source.skeleton
+   mesh.bindMatrix=source.bindMatrix
+   mesh.bindMatrixInverse=source.bindMatrixInverse
+  }
   mesh.frustumCulled=false;mesh.matrixWorldAutoUpdate=false
   mesh.matrixWorld=source.matrixWorld
   scene.add(mesh)
   return mesh
  }
- actor.body.traverse(o=>{if(o.isMesh&&o.name!=='brows'&&o.name!=='lashes')proxy(o)})
+ let subject
+ const silhouette=[]
+ function follow(body){
+  if(subject===body)return
+  subject=body
+  for(const m of silhouette)scene.remove(m)
+  silhouette.length=0
+  body.traverseVisible(o=>{if(o.isMesh&&o.name!=='brows'&&o.name!=='lashes')silhouette.push(proxy(o))})
+ }
  const lamp=lamps[0].children.map(proxy)
  plane.geometry=new T.PlaneGeometry(5,5)
  plane.scale.setScalar(1)
@@ -46,6 +63,7 @@ export function movingShadow(renderer,actor,lamps){
  const clear=new T.Color()
  return held=>{
   if(!plane.visible||!actor.root.visible||actor.boat.visible){plane.visible=false;return}
+  follow(actor.external?.model||actor.body)
   actor.root.updateMatrixWorld()
   if(held)held.updateMatrixWorld()
   for(let i=0;i<lamp.length;i++){

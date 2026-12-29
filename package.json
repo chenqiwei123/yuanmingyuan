@@ -5,7 +5,8 @@
     "build": "node build.cjs --offline",
     "build:pages": "node build.cjs --pages --offline",
     "test:pages": "node qa/pages.cjs",
-    "test": "node qa/check.cjs story && node qa/check.cjs controls"
+    "test:immersion": "node qa/check.cjs immersion",
+    "test": "node qa/check.cjs story && node qa/check.cjs controls && node qa/check.cjs immersion"
   },
   "dependencies": {
     "esbuild": "^0.25.12",

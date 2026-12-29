@@ -71,11 +71,19 @@ function brocade(){
 const thread=brocade()
 thread.colorSpace=T.SRGBColorSpace;thread.anisotropy=4
 function material(map,r=.58,extra={}){
- if(typeof map==='string'){map=loader.load(map);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4}
- return new T.MeshStandardMaterial({map,roughness:r,vertexColors:true,side:T.DoubleSide,...extra})
+ if(typeof map==='string'){map=loader.load(map);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8}
+ return new T.MeshPhysicalMaterial({map,roughness:r,vertexColors:true,side:T.DoubleSide,...extra})
 }
-const mats={face:material(skin,.67,{emissive:0x321d17,emissiveIntensity:.46}),eyes:material(eyes,.242,{color:0xfffbf3,emissive:0x25211a}),lashes:material(lashes,.69,{alphaTest:.064,transparent:true,depthWrite:false,opacity:.81}),brows:material(brows,.69,{alphaTest:.04,transparent:true,opacity:.88}),
- hair:material(null,.596),pin:material(null,.32,{metalness:.21}),shoe:material(null),robe:material(thread,.71)}
+const mats={
+ face:material(skin,.6,{emissive:0x2a1712,emissiveIntensity:.2,clearcoat:.08,clearcoatRoughness:.62,sheen:.22,sheenColor:new T.Color(0xffd8c2),sheenRoughness:.85,envMapIntensity:.45}),
+ eyes:material(eyes,.1,{clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.35}),
+ lashes:material(lashes,.69,{alphaTest:.064,transparent:true,depthWrite:false,opacity:.81}),
+ brows:material(brows,.69,{alphaTest:.04,transparent:true,opacity:.88}),
+ hair:material(null,.4,{clearcoat:.34,clearcoatRoughness:.32,sheen:.4,sheenColor:new T.Color(0x7a5c3c),sheenRoughness:.55,envMapIntensity:.8}),
+ pin:material(null,.26,{metalness:.62,envMapIntensity:1.25}),
+ shoe:material(null,.5,{envMapIntensity:.4}),
+ robe:material(thread,.55,{sheen:.9,sheenColor:new T.Color(0xdcc88e),sheenRoughness:.6,envMapIntensity:.42})
+}
 // Subtle variation in skin and soft light through the edge of the cheeks.
 mats.face.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -84,6 +92,13 @@ mats.face.onBeforeCompile=shader=>{
   outgoingLight=outgoingLight*(.98+.04*pore)+edge*vec3(.052,.019,.009);
   #include <opaque_fragment>`)
 }
+// 由主控注入室内摄影棚环境贴图（PMREM），只作用于角色材质，不改变全园光照。
+let heroEnvironment=null
+export function setHeroEnvironment(env){
+ heroEnvironment=env
+ for(const m of Object.values(mats)){m.envMap=env;m.needsUpdate=true}
+}
+export function getHeroEnvironment(){return heroEnvironment}
 mats.brows.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
   '#include <map_fragment>\n diffuseColor.a=1.0-pow(1.0-diffuseColor.a,5.5);')

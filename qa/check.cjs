@@ -16,7 +16,7 @@ await wait(600);await snap('refs')
 await p.goto(pathToFileURL(path.resolve(process.env.OFFLINE?'圆明园·水法遗梦.html':'圆明园.html')).href+(['motion','survey','detail','clock'].includes(process.argv[2])?'?audit':''),{timeout:90000})
 await p.waitForFunction(()=>window.testWorld,{},{timeout:60000})
 let suite=process.argv[2]||'story'
-if(!['story','controls','screens','pools','atlas','traverse','motion','survey','detail','clock'].includes(suite))throw Error('unknown test')
+if(!['story','controls','screens','pools','atlas','traverse','motion','survey','detail','clock','immersion'].includes(suite))throw Error('unknown test')
 if(['motion','survey','detail','clock'].includes(suite)){
  await p.evaluate(()=>{
   document.querySelector('[data-action=play]').click()

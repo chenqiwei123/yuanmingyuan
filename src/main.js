@@ -11,11 +11,39 @@ try{renderer=new T.WebGLRenderer({canvas:view,antialias:true,powerPreference:'hi
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.19,650)
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1820/innerWidth))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,2200/innerWidth))
  renderer.setSize(innerWidth,innerHeight,false)
 }
 window.onresize=resize;resize()
 const world=build(scene,renderer),draw=lighting(renderer,scene,camera)
+// 角色专用摄影棚反射：让眼球、发丝、金属发饰和丝绸有真实高光，不影响场景材质。
+{
+ const pmrem=new T.PMREMGenerator(renderer)
+ const room=new RoomEnvironment()
+ setHeroEnvironment(pmrem.fromScene(room,.04).texture)
+ room.dispose?.();pmrem.dispose()
+}
+// 跟随机位的柔和面光与暖色轮廓光（仅桌面精细指针设备，避免移动端额外光照开销）。
+const heroLights=[]
+if(window.matchMedia('(pointer:fine)').matches){
+ const fill=new T.SpotLight(0xdfe9ff,9,9,.9,1,2)
+ const rim=new T.SpotLight(0xffd2a0,15,10,.95,1,2)
+ scene.add(fill,fill.target,rim,rim.target)
+ heroLights.push({l:fill,k:1},{l:rim,k:-1})
+}
+function updateHeroLights(){
+ if(!heroLights.length)return
+ const visible=mode!==1&&playing
+ const dx=camera.position.x-pos.x,dz=camera.position.z-pos.z
+ const len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len
+ for(const h of heroLights){
+  const s=h.l;s.visible=visible
+  if(h.k>0)s.position.set(pos.x+ux*2.3+1.1,pos.y+2.25,pos.z+uz*2.3+.7)
+  else s.position.set(pos.x-ux*2.7,pos.y+2.95,pos.z-uz*2.7)
+  s.target.position.set(pos.x,pos.y+1.28,pos.z)
+  s.target.updateMatrixWorld()
+ }
+}
 let hero=0,time=0
 const shots=[
  [-5,7,36,-16,6.2,98,41],
@@ -31,10 +59,21 @@ function display(t){
 world.ruins.visible=false
 
 import {traveller,populate} from './actor.js'
+import {setHeroEnvironment} from './wardrobe.js'
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {stops,plates,sources} from './story.js'
+import {createEncounters,ENCOUNTERS} from './encounters.js'
+import {travelCard,lotusFleet} from './effects.js'
 const populateTick=populate(scene),actor=traveller(scene),pos=actor.root.position,keys=new Set(),pi=Math.PI
 const player=motion(scene,world,actor,toast)
 const updateShadow=movingShadow(renderer,actor,player.lamps)
+const npcLayer=createEncounters(scene,(x,z)=>player.surface(x,z))
+const lotus=lotusFleet(scene)
+let nearNpc=null,activeNpc=null
+let metEnc={}
+try{metEnc=JSON.parse(localStorage.getItem('ymyEnc')||'{}')||{}}catch{}
+for(const e of ENCOUNTERS)npcLayer.setMet(e.id,!!metEnc[e.id])
+const metCount=()=>ENCOUNTERS.filter(e=>metEnc[e.id]).length
 const pad=n=>String(n).padStart(2,'0'),clamp=T.MathUtils.clamp
 const icon={
  logo:'M1 21h30M4 18h24M6 18V9m5 9V9m10 9V9m5 9V9M2 7q5 1 14-5 9 6 14 5l-3 3H5ZM16 2V0M14 18v-5h4v5',
@@ -54,7 +93,7 @@ const act=(id,txt,cl='sub')=>btn(id,txt,null,cl)
 const refs=arr=>arr.map(i=>`<a rel="noopener" target="_blank" href="${sources[i][1]}">${sources[i][0]} ↗</a>`).join('<br>')
 let racing=false, elapsed=0, best=0, beforeRace=false
 try{best=Number(localStorage.getItem('ymybest'))||0}catch{}
-let step=0,playing=false,free=false,mode=0,yaw=0,pitch=.22,radius=5.1,night=false,era=false,near=-1,dialog='',timer,stick=[0,0],drag=null,boating=false
+let step=0,playing=false,free=false,mode=0,yaw=0,pitch=.18,radius=4.5,night=false,era=false,near=-1,dialog='',timer,stick=[0,0],drag=null,boating=false
 try{step=clamp(Number(localStorage.getItem('ymystory1'))||0,0,6)}catch{}
 const imageURL=i=>window.plates?.[i]||'assets/'+(i===6?'photo':plates[i][1])+'.jpg'
 const names=['海岳开襟','大水法','谐奇趣','海晏堂']
@@ -74,7 +113,7 @@ hud.innerHTML=`<div class="top"><button id="quest" data-action="quest"></button>
  <div class="actions">${[['era','era','时代 Q'],['map','map','地图 M'],['archive','book','图录 J'],['light','sky','日暮切换 T'],['photo','camera','拍照 P'],['menu','menu','菜单 Esc']].map(([id,k,n])=>`<button title="${n}" aria-label="${n}" data-action="${id}">${svg(k)}<b id="${id}Label">${id==='era'?'盛景':id==='map'?'地图':id==='archive'?'图录':''}</b></button>`).join('')}</div></div>
  <button data-action="map" title="打开地图" id="mini"><canvas width="380" height="380" id="radar"></canvas></button>
  <div class="keys"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 奔跑 <kbd>空格</kbd> 跳跃 <kbd>F</kbd> 抓握 <kbd>V</kbd> 视点</div>
- <button id="watch" data-action="watch" title="切换水钟时辰 Y" hidden></button><button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
+ <button id="watch" data-action="watch" title="切换水钟时辰 Y" hidden></button><button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle emote" data-action="bow">揖</button><button class="circle emote" data-action="sit">坐</button><button class="circle emote" data-action="wave">招</button><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
 function toast(txt){clearTimeout(timer);$('toast').textContent=txt;$('toast').style.opacity=1;timer=setTimeout(()=>$('toast').style.opacity=0,1850)}
 function release(){keys.clear();drag=null;stick=[0,0];$('pad').firstChild.style.transform=''}
 function close(){dialog='';overlay.hidden=true;overlay.innerHTML='';release()}
@@ -84,7 +123,7 @@ function panel(name,label,title,content,wide=false){
 }
 function guide(){
  panel('help','游园须知','操作指南',`<div class="guide">${[
- ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或点击交互提示'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
+ ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或与带金色标记的画中人交谈'],['B / X / N','作揖行礼、坐下休憩、招手示意；移动会自动结束动作'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
  <div class="row">${act('close','知道了','primary')}${act('full','切换全屏')}</div>`)
 }
 function archive(i=0){
@@ -134,7 +173,7 @@ function setPos(i){
  if(racing)finishRace()
  close()
  const [x,z,a]=stops[i].spawn
- pos.set(x,.08,z);yaw=a;pitch=.22;radius=5.1;mode=0;actor.root.rotation.y=-yaw
+ pos.set(x,.08,z);yaw=a;pitch=.18;radius=4.5;mode=0;actor.root.rotation.y=-yaw
  player.reset()
  if(i===0)pitch=.043
  if(i===1)pitch=.47
@@ -146,6 +185,7 @@ function setPos(i){
 function begin(roam=false){
  playing=true;free=roam;home.hidden=true;hud.hidden=false
  setPos(step===6?0:step);questUI()
+ if(!roam)travelCard('乾隆年间 · 盛景','穿越入画','循着水声，走进六幅铜版画')
  if(step===0&&!roam)panel('start','序章　/　虚构故事','一卷散落的水法图',`<p>你是今日的图档整理员。六幅西洋楼铜版画里夹着一张未署名的便笺。</p><p>“水法，便是喷泉。沿水声去寻，先到谐奇趣的弧廊之下。读完这六张图，替我补上湖心的一页。”</p><p class="desc small">按 W 走向金色标记，按 E 读图。拖动鼠标环顾，按 M 打开地图。每完成一章自动记录进度。</p><div class="row">${act('close','接下画卷','primary')}${act('free','自由游园')}</div>`)
 }
 function complete(){
@@ -156,12 +196,61 @@ function complete(){
  panel('done','卷 '+pad(step)+'　/　'+(step===6?'全卷完成':'已收录'),step===6?'水法遗梦 · 卷成':s.name,`<p>${s.tale}</p><p class="small desc">${step===6?'六章已完成。你可以自由游园，按 P 拍摄无界面的园景。':'下一章　'+stops[step].title+'　·　'+stops[step].hint}</p><div class="row">${act('close',step===6?'继续漫游':'继续寻迹','primary')}${act('map','打开地图')}${act('tab'+(s.plate??6),'查阅图录')}</div>`)
 }
 function use(){
- if(near<0&&nearbyPark){let p=nearbyPark;let ref=({'方壶胜境':16,'万方安和':17,'杏花春馆':18,'鉴碧亭':19,'涵秋馆':20,'凤麟洲':21,'含经堂':22,'狮子林':23,'如园':24,'九洲清晏':26})[p.name]??14;panel('visit',regions[p.region]+'　/　游园札记',p.name,'<p>'+p.note+'</p><p class="small desc">此处为景观示意。建筑和地形作了概括，按 V 可切换俯瞰视角。<br>'+refs([ref])+'</p><div class="row">'+act('close','继续游园','primary')+act('map','三园舆图')+'</div>');return}
+ if(near<0&&!racing&&nearNpc){talk(nearNpc.d);return}
+ if(near<0&&nearbyPark){let p=nearbyPark;let ref=({'方壶胜境':16,'万方安和':17,'杏花春馆':18,'鉴碧亭':19,'涵秋馆':20,'凤麟洲':21,'含经堂':22,'狮子林':23,'如园':24,'九洲清晏':26,'曲院风荷':32,'澹泊宁静':33,'大宫门':34,'正大光明':35})[p.name]??14;panel('visit',regions[p.region]+'　/　游园札记',p.name,'<p>'+p.note+'</p><p class="small desc">此处为景观示意。建筑和地形作了概括，按 V 可切换俯瞰视角。<br>'+refs([ref])+'</p><div class="row">'+act('close','继续游园','primary')+act('map','三园舆图')+'</div>');return}
  if(near<0)return
  let s=stops[near]
  if(near!==step||free)return archive(s.plate??6)
- if(step===4&&!era||step!==4&&era){if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);toast(era?'遗址示意 · 对照石龛与残柱':'已回到盛景复原');return}
+ if(step===4&&!era||step!==4&&era){if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);travelCard(era?'遗址 · 今朝':'乾隆 · 盛景',era?'石龛与残柱':'喷泉与楼阁',era?'1860 年后的变迁与今日遗址':'据清代铜版画与档案演绎');toast(era?'遗址示意 · 对照石龛与残柱':'已回到盛景复原');return}
  panel('read','第 '+pad(step+1)+' 章　/　'+s.name,s.title,`<p>${s.text}</p>${s.question?'<p class="desc">'+s.question+'</p><div class="row">'+s.options.map((o,i)=>act('answer'+i,o)).join('')+'</div><p id="clue" style="margin-top:14px"></p>':'<div class="row">'+act('complete',step===5?'补全画卷':'记录此景','primary')+act('tab'+(s.plate??6),'对照图录')+(step===4?act('tab7','查看遗址实景'):'')+'</div>'}`)
+}
+function releaseLamp(){
+ let x=-38,z=37.5,found=false
+ const sy=actor.root.rotation.y
+ for(let dd=2;dd<=10;dd+=.5){
+  const X=pos.x+Math.sin(sy)*dd,Z=pos.z-Math.cos(sy)*dd
+  if(player.isWater(X,Z)){x=X;z=Z;found=true;break}
+ }
+ lotus.release(x,z)
+ toast('荷灯漂向湖心')
+}
+function talk(d){
+ activeNpc=d
+ const done=!!metEnc[d.id]
+ const body=`<p>${d.text}</p>${done?`<p class="small desc">${d.note}</p>`:`<p class="desc">${d.ask}</p>`}
+ <div class="row">${!done&&d.cta?act('encAct',d.cta.label,'primary'):act('encDone',done?'合上':'记下见闻','primary')}${!done&&d.cta?act('encDone','先记下'):''}</div>`
+ panel('enc','画中相遇　/　'+d.role,d.name,body)
+}
+function finishEnc(withAction){
+ const d=activeNpc
+ if(!d){close();return}
+ const first=!metEnc[d.id]
+ if(first){
+  metEnc[d.id]=true
+  try{localStorage.setItem('ymyEnc',JSON.stringify(metEnc))}catch{}
+  npcLayer.setMet(d.id,true)
+ }
+ const cta=d.cta
+ close()
+ if(withAction&&cta){
+  if(cta.act==='bow')player.playEmote('bow')
+  else if(cta.act==='wave')player.playEmote('wave')
+  else if(cta.act==='lamp')releaseLamp()
+  setTimeout(()=>toast(cta.reply),250)
+ }else if(first){
+  toast(`收入游园见闻 ${metCount()}/${ENCOUNTERS.length}`)
+ }
+ if(metCount()===ENCOUNTERS.length)setTimeout(()=>toast('三段画中相遇已集齐，可在菜单“奇遇手札”回看'),2800)
+ activeNpc=null
+}
+function handbook(){
+ panel('encBook','画中奇遇　/　游园见闻',`奇遇手札 ${metCount()}/${ENCOUNTERS.length}`,
+ `<div class="sites">${ENCOUNTERS.map((d,i)=>{
+  const got=!!metEnc[d.id]
+  return `<button data-action="${got?'encView'+i:'encLocked'}"><span>${got?'已相遇 · '+d.role:'尚未相遇'}</span>${got?d.name:'？？？'}</button>`
+ }).join('')}</div>
+ <p class="small desc">沿西洋楼与湖岸与三位“画中人”交谈，可行礼、道别、放荷灯。人物与对话均为虚构，形制参考清代图档与考古资料。</p>
+ <div class="row">${act('close','继续游园','primary')}</div>`)
 }
 function showTask(){
  if(step===6)return menu()
@@ -183,7 +272,7 @@ function raceTime(){
 }
 function menu(){
  panel('menu','圆明三园　/　暂停','游园菜单',`<p>已完成 ${step} / 6 章　·　${era?'遗址示意':'盛景复原'}</p>
- <div class="row">${act('close','继续游戏','primary')}${act('help','操作指南')}${act('map','地图')}${act('archive','图录与史料')}${act('full','切换全屏')}${step===6||racing?'':free?act('resume','追踪主线'):act('free','自由游园')}${racing?act('endRace','结束竞走'):act('raceInfo','莲灯竞走')}${act('restart','重开主线')}${act('home','回到首页')}</div>`)
+ <div class="row">${act('close','继续游戏','primary')}${act('help','操作指南')}${act('map','地图')}${act('archive','图录与史料')}${act('encBook','奇遇手札 '+metCount()+'/3')}${act('full','切换全屏')}${step===6||racing?'':free?act('resume','追踪主线'):act('free','自由游园')}${racing?act('endRace','结束竞走'):act('raceInfo','莲灯竞走')}${act('restart','重开主线')}${act('home','回到首页')}</div>`)
 }
 function paintMap(canvas,mini=false,region=0){
  plotMap(canvas,world.plan,pos,yaw,free?6:step,mini,region)
@@ -215,6 +304,8 @@ function action(id){
   overlay.innerHTML=`<div class="bigimg"><img data-action="tab${i===6?7:i}" src="${imageURL(i)}" alt="点击返回图录"></div>${btn('tab'+(i===6?7:i),'返回图录','close','circle closeLarge')}`;return
  }
  if(id.startsWith('go')){setPos(+id.slice(2));toast('已抵达 · '+(+id.slice(2)===5?'湖岸码头':stops[+id.slice(2)].name));return}
+ if(id.startsWith('encView')){talk(ENCOUNTERS[+id.slice(7)]);return}
+ if(id==='encLocked'){toast('先到园中找到这位画中人');return}
  if(id.startsWith('answer')){
   if(+id.slice(6)===stops[step].answer)complete();else $('clue').textContent=stops[step].clue
   return
@@ -240,7 +331,13 @@ function action(id){
   case 'free':case 'resume':free=id==='free';close();questUI();break
   case 'restart':panel('restart','主线进度','从第一章重新开始？','<p>本机保存的主线章节进度将重置。</p><div class="row">'+act('reset','确认重开','primary')+act('close','取消')+'</div>');break
   case 'reset':step=0;try{localStorage.removeItem('ymystory1')}catch{}eraSet(false);begin();break
-  case 'era':if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);toast(era?'遗址示意 · 历经焚毁、流失与保护':'盛景复原 · 据清代图档演绎');break
+  case 'era':if(near===4){mode=1;pitch=.037;yaw=0}eraSet(!era);travelCard(era?'遗址 · 今朝':'乾隆 · 盛景',era?'残柱与保护':'水法与楼阁','');toast(era?'遗址示意 · 历经焚毁、流失与保护':'盛景复原 · 据清代图档演绎');break
+  case 'bow':player.playEmote('bow');break
+  case 'sit':player.playEmote('sit');break
+  case 'wave':player.playEmote('wave');break
+  case 'encAct':finishEnc(true);break
+  case 'encDone':finishEnc(false);break
+  case 'encBook':handbook();break
   case 'watch':{
    if(!nearClock()){toast('请在盛景模式下前往海晏堂查看水钟');break}
    const h=(world.hydraulics.hour.value+2)%13-1
@@ -252,7 +349,7 @@ function action(id){
   case 'light':world.light(night=!night);toast(night?'暮色':'晴昼');break
   case 'portrait':{
    if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=4.35;toast('回到跟随视角')}
-   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.024;radius=.84;toast('人物特写 · 拖动旋转，按 O 返回')}
+   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.05;radius=1.12;toast('人物特写 · 拖动旋转，按 O 返回')}
    break
   }
   case 'camera':if(radius<2.4){radius=4.35;yaw=-actor.root.rotation.y}mode=(mode+1)%3;toast(['跟随视角','第一人称','高空俯瞰'][mode]);break
@@ -270,7 +367,7 @@ window.onkeydown=e=>{
  if(k==='Space')e.preventDefault()
  keys.add(k)
  if(e.repeat)return
- action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyY:'watch',KeyO:'portrait',KeyP:'photo',KeyH:'help'})[k])
+ action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyY:'watch',KeyO:'portrait',KeyP:'photo',KeyH:'help',KeyB:'bow',KeyX:'sit',KeyN:'wave'})[k])
 }
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=release
@@ -300,6 +397,7 @@ function walk(dt){
  let u=held('KeyD')-held('KeyA')+stick[0],v=held('KeyW')-held('KeyS')+stick[1],mag=Math.hypot(u,v)
  let speed=(boating?7.8:keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(...stick)>.91?7.2:3.78)*Math.min(1,mag)
  if(speed>0){
+  player.cancelEmote()
   let x=(Math.cos(yaw)*u+Math.sin(yaw)*v)/mag,z=(Math.sin(yaw)*u-Math.cos(yaw)*v)/mag
   let angle=Math.atan2(-x,-z)-actor.root.rotation.y
   actor.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*14)
@@ -311,6 +409,8 @@ function walk(dt){
   }
  }
  boating=player.update(dt,speed,time)
+ lotus.update(dt,time)
+ npcLayer.tick(dt,time,pos)
  let grab=$('grab')
  grab.hidden=!player.prompt
  if(grab.dataset.txt!==player.prompt){grab.dataset.txt=player.prompt;grab.innerHTML='<kbd>F</kbd> '+player.prompt}
@@ -332,6 +432,7 @@ function walk(dt){
  let fov=mode===1?73:mode===2?56:61-23*portrait
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  camera.updateMatrixWorld()
+ updateHeroLights()
  if(lastMap+.08<time||!dt){paintMap($('radar'),true);lastMap=time}
  near=stops.findIndex((s,i)=>distance(s)<(i===1?4.12:(i===0||i===2)?4.75:3.35))
  let active=near===step&&!free
@@ -342,8 +443,13 @@ function walk(dt){
  if(nearbyPark)locale+=' · '+nearbyPark.name
  if($('locale').textContent!==locale)$('locale').textContent=locale
  refreshClock()
- $('use').hidden=near<0&&!nearbyPark
- if(near<0&&nearbyPark){
+ const npcHit=npcLayer.nearest(pos)
+ nearNpc=near<0?npcHit:null
+ $('use').hidden=near<0&&!nearbyPark&&!nearNpc
+ if(near<0&&nearNpc){
+  let prompt='<kbd>E</kbd>交谈 · '+nearNpc.d.name
+  if($('use').innerHTML!==prompt)$('use').innerHTML=prompt
+ }else if(near<0&&nearbyPark){
   let prompt='<kbd>E</kbd>了解 · '+nearbyPark.name
   if($('use').innerHTML!==prompt)$('use').innerHTML=prompt
  }
@@ -405,9 +511,10 @@ T.DefaultLoadingManager.onLoad=()=>{
  setupDiagnostics()
 }
 function setupDiagnostics(){
-window.testWorld={get state(){return {...player.debug,step,near,dialog,era,boating,pos:pos.toArray(),hero,mode,blocked:hit(pos.x,pos.z),region:regionAt(pos.x,pos.z),locale:nearbyPark?.name}},get maze(){return world.maze},walk}
+window.testWorld={get state(){return {...player.debug,step,near,dialog,era,boating,pos:pos.toArray(),hero,mode,blocked:hit(pos.x,pos.z),region:regionAt(pos.x,pos.z),locale:nearbyPark?.name,npc:nearNpc?.d.id??null}},get maze(){return world.maze},walk,
+  teleport(x,z,face){pos.set(x,player.surface(x,z),z);if(face!==undefined)yaw=face;player.reset();walk(0)}}
 if(location.search.includes('audit'))Object.assign(window.testWorld,{
- world,actor,player,places,stops,scene,camera,renderer,eraSet,visit,setPos,
+ world,actor,player,places,stops,scene,camera,renderer,eraSet,visit,setPos,crowd:populateTick,
  stand(x,z,a=0){keys.clear();pos.set(x,0,z);yaw=a;actor.root.rotation.y=-a;player.reset();walk(0)},
  advance(dt){time+=dt;walk(dt);populateTick(dt,time,pos)},
  frame(){world.tick(time,camera);renderView()},

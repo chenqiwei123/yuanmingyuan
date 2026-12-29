@@ -16,3 +16,22 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Python virtual environments
+.venv*/
+venv/
+
+# Third-party repos, downloaded weights and generated modeling outputs
+modeling/external/
+modeling/tools/**/node_modules/
+modeling/tools/**/ara3d-out/
+modeling/**/*.fbx
+modeling/**/*.glb
+modeling/**/*.npz
+modeling/**/*.pth
+modeling/**/*.zip
+
+# Experimental high-poly avatars are kept locally; default runtime models are published explicitly
+assets/avatar/*.glb
+!assets/avatar/uniform-girl.glb
+!assets/avatar/coat-man.glb

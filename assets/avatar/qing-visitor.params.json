@@ -1,0 +1,59 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "qing_visitor_base",
+    "gender": 0,
+    "ageYears": 22,
+    "asian": 1,
+    "african": 0,
+    "caucasian": 0,
+    "skin": "young_asian_female",
+    "eyes": "blackbrown",
+    "eyebrows": "eyebrow003",
+    "eyelashes": "eyelashes02",
+    "makeup": 0.28,
+    "lipstick": "nude",
+    "eyeMakeup": "soft",
+    "hair": "rehmanpolanski_hair_bun_brown",
+    "hairTint": "#241b17",
+    "earrings": "pearl_drops",
+    "earringMetal": "gold",
+    "outfit": "none",
+    "top": "long_tunic",
+    "bottom": "pencil_skirt_maxi",
+    "shoes": "shoes03",
+    "accessories": ["waist_sash"],
+    "garmentStyles": {
+      "long_tunic": {
+        "pattern": "solid",
+        "color": "#c8ddd7",
+        "color2": "#78978f"
+      },
+      "pencil_skirt_maxi": {
+        "pattern": "solid",
+        "color": "#20372f",
+        "color2": "#8a7446"
+      },
+      "waist_sash": {
+        "pattern": "solid",
+        "color": "#b89a57",
+        "color2": "#6f5728"
+      },
+      "shoes03": {
+        "pattern": "solid",
+        "color": "#171918"
+      }
+    },
+    "detail": "high",
+    "rig": "game",
+    "restPose": "A",
+    "faceBones": true,
+    "faceShapes": true,
+    "speechShapes": true,
+    "teeth": "teeth_base",
+    "tongue": false,
+    "animations": true
+  }
+}

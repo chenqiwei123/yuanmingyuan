@@ -12,10 +12,10 @@ async function check(){
    server=createServer((req,res)=>{
     const path=new URL(req.url,'http://127.0.0.1').pathname
     const file=path===prefix?'index.html':path.slice(prefix.length)
-    if(!path.startsWith(prefix)||!/^index\.html$|^assets\/[a-z]+\.jpg$/.test(file)||!fs.existsSync('dist/'+file)){
+    if(!path.startsWith(prefix)||!/^index\.html$|^assets\/[a-z]+\.jpg$|^assets\/avatar\/(uniform-girl|coat-man)\.glb$/.test(file)||!fs.existsSync('dist/'+file)){
      res.writeHead(404);res.end();return
     }
-    res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':'image/jpeg')
+    res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.glb')?'model/gltf-binary':'image/jpeg')
     fs.createReadStream('dist/'+file).pipe(res)
    })
    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -91,6 +91,14 @@ async function check(){
     console.log('Portrait camera and return to follow view OK')
    }
    console.log('Direct visit OK',q)
+  }
+  for(const model of ['girl','man']){
+   await visit('?scene=谐奇趣&avatar='+model+'&audit')
+   await p.waitForFunction(()=>testWorld.actor.external?.kind==='procedural-glb',null,{timeout:60000})
+   await p.evaluate(()=>{testWorld.walk(.02);testWorld.frame()})
+   const state=await p.evaluate(()=>[testWorld.actor.body.visible,testWorld.renderer.getContext().getError(),testWorld.world.wildlife.update.birds.length])
+   assert(!state[0]&&state[1]===0&&state[2]>0,'avatar or wildlife '+model+' '+state)
+   console.log('Avatar and waterfowl OK',model,state[2])
   }
   await visit('?scene=unknown')
   assert(await p.locator('#home').isVisible())

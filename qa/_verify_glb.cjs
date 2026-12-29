@@ -1,0 +1,61 @@
+const {chromium}=require('playwright-core')
+const path=require('path')
+const {pathToFileURL}=require('url')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
+ const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1})
+ const errors=[]
+ page.on('console',m=>{const t=m.text(); if(/error|warn|失败|GLB|avatar/i.test(t)) console.log('CONSOLE',t.slice(0,500))})
+ page.on('pageerror',e=>{errors.push(e.stack);console.log('PAGEERROR',e.stack?.slice(0,800))})
+ const url=process.env.OFFLINE
+  ? pathToFileURL(path.resolve('圆明园·水法遗梦.html')).href+'?avatar=glb&audit'
+  : 'http://127.0.0.1:8123/'+encodeURIComponent('圆明园.html')+'?avatar=glb&audit'
+ await page.goto(url,{waitUntil:'load',timeout:120000})
+ await page.waitForFunction(()=>window.testWorld,{timeout:60000})
+ await page.evaluate(()=>{document.querySelector('[data-action=play]')?.click()})
+ await page.waitForTimeout(500)
+ await page.evaluate(()=>{document.querySelector('[data-action=close]')?.click()})
+ console.log('waiting for external GLB...')
+ await page.waitForFunction(()=>!!window.testWorld?.actor?.external,null,{timeout:240000})
+ const info=await page.evaluate(()=>{
+  const a=window.testWorld.actor
+  const r=a.external
+  window.testWorld.teleport(-88.4,11.5,0)
+  window.testWorld.actor.root.rotation.y=0
+  return {clips:r.clips.map(c=>c.name),current:r.currentClip}
+ })
+ console.log('READY',JSON.stringify(info).slice(0,1200))
+ await page.waitForTimeout(1800)
+ await page.screenshot({path:'qa/glb-01-idle.jpg',quality:90})
+ await page.keyboard.down('KeyW')
+ await page.waitForTimeout(1300)
+ console.log('walk clip',await page.evaluate(()=>window.testWorld.actor.external.currentClip))
+ await page.screenshot({path:'qa/glb-02-walk.jpg',quality:90})
+ await page.keyboard.up('KeyW')
+ await page.waitForTimeout(500)
+ await page.evaluate(()=>{window.testWorld.teleport(-89.7,17.4,0);window.testWorld.actor.root.rotation.y=0})
+ await page.waitForTimeout(900)
+ await page.keyboard.press('KeyF')
+ await page.waitForTimeout(1100)
+ console.log('carry',await page.evaluate(()=>JSON.stringify(window.testWorld.state)))
+ await page.screenshot({path:'qa/glb-06-carry.jpg',quality:90})
+ await page.keyboard.press('KeyF')
+ await page.waitForTimeout(700)
+ await page.evaluate(()=>window.testWorld.player.playEmote('bow'))
+ await page.waitForTimeout(650)
+ console.log('bow clip',await page.evaluate(()=>window.testWorld.actor.external.currentClip))
+ await page.screenshot({path:'qa/glb-03-bow.jpg',quality:90})
+ await page.waitForTimeout(1500)
+ await page.evaluate(()=>window.testWorld.player.playEmote('wave'))
+ await page.waitForTimeout(650)
+ await page.screenshot({path:'qa/glb-04-wave.jpg',quality:90})
+ await page.waitForTimeout(1700)
+ await page.evaluate(()=>window.testWorld.player.playEmote('sit'))
+ await page.waitForTimeout(1800)
+ console.log('sit clip',await page.evaluate(()=>window.testWorld.actor.external.currentClip))
+ await page.screenshot({path:'qa/glb-05-sit.jpg',quality:90})
+ const hand=await page.evaluate(()=>window.testWorld.state.hand)
+ console.log('HAND',JSON.stringify(hand))
+ if(errors.length) process.exitCode=2
+ await browser.close()
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -37,10 +37,10 @@ function updateHeroLights(){
  const dx=camera.position.x-pos.x,dz=camera.position.z-pos.z
  const len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len
  for(const h of heroLights){
-  const s=h.l;s.visible=visible
-  if(h.k>0)s.position.set(pos.x+ux*2.3+1.1,pos.y+2.25,pos.z+uz*2.3+.7)
+  const s=h.l;s.visible=visible;s.intensity=(h.k>0?9:15)*(actor.boy?.35:1)
+  if(h.k>0)s.position.set(pos.x+ux*2.3+1.1,pos.y+(actor.boy?1.83:2.25),pos.z+uz*2.3+.7)
   else s.position.set(pos.x-ux*2.7,pos.y+2.95,pos.z-uz*2.7)
-  s.target.position.set(pos.x,pos.y+1.28,pos.z)
+  s.target.position.set(pos.x,pos.y+(actor.boy?.94:1.28),pos.z)
   s.target.updateMatrixWorld()
  }
 }
@@ -123,7 +123,7 @@ function panel(name,label,title,content,wide=false){
 }
 function guide(){
  panel('help','游园须知','操作指南',`<div class="guide">${[
- ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或与带金色标记的画中人交谈'],['B / X / N','作揖行礼、坐下休憩、招手示意；移动会自动结束动作'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
+ ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或在金色标记旁读手札、与灯儿交谈'],['B / X / N','作揖行礼、坐下休憩、招手示意；移动会自动结束动作'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
  <div class="row">${act('close','知道了','primary')}${act('full','切换全屏')}</div>`)
 }
 function archive(i=0){
@@ -132,7 +132,7 @@ function archive(i=0){
  let body=i===7?`<div class="folio"><div><img data-action="zoom6" src="${imageURL(6)}" alt="大水法遗址实景"><small>摄于 2019 年 8 月 4 日　/　一懒众山小<br><a rel="noopener" target="_blank" href="https://commons.wikimedia.org/wiki/File:圆明园大水法遗址图.jpg">《圆明园大水法遗址图》↗</a>　<a rel="noopener" target="_blank" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 ↗</a>　缩略版，未改图</small></div>
   <div><p>石拱下已经透空。对照《大水法正面》，可以从拱顶的卷纹、右侧石柱和低处的弧形残件辨认喷泉的轮廓。后方高台上的断柱属于远瀛观。</p><p class="small">${refs([11,6])}</p>${act('tab4','对照清代图版','primary')}</div></div>`:i===8?`<p>圆明园由圆明、长春、绮春三园组成，占地约 350 公顷。1860 年 10 月，英法联军劫掠并焚毁圆明园，此后园内建筑又经历了拆取和流失。今天的遗址公园保护了仍存的山水、台基与石构遗迹。</p>
  <p>乾隆十年刊刻的《御制圆明园四十景诗》记录了中式园林诸景。此处采用的六幅西洋楼铜版画出自另一组二十景图，绘制于 1781 至 1786 年间。点击图版可查看大图。</p>
- <p class="small">三园全图按代表性景群绘制，西洋楼为主要细化区，其他园景使用可复用的建筑构件概括。建筑朝向、空间关系和特征依据图文提炼。道路、湖岸、迷宫路径、比例、色彩、植栽、生肖造型和水流均作了简化，遗址模式概括多时期遗存。海岳开襟取乾隆时期形制，瓦色、树位和尺度为推断。对岸出发码头与方亭为游玩设置。月白袍的领襟与花蝶纹参考故宫藏品。角色、行人、画师批注、收集与计时任务均为虚构。模型不用于测绘或实地导航。</p>
+ <p class="small">三园全图按代表性景群绘制，西洋楼为主要细化区，其他园景使用可复用的建筑构件概括。建筑朝向、空间关系和特征依据图文提炼。道路、湖岸、迷宫路径、比例、色彩、植栽、生肖造型和水流均作了简化，遗址模式概括多时期遗存。海岳开襟取乾隆时期形制，瓦色、树位和尺度为推断。对岸出发码头与方亭为游玩设置。束发童子的交领衣、绑腿和侧背面按正面参考推演，属于虚构游园装束。月白袍的领襟与花蝶纹参考故宫藏品。角色、行人、画师批注、收集与计时任务均为虚构。模型不用于测绘或实地导航。</p>
  <div class="desc small">${refs(sources.map((_,n)=>n))}</div>`:
  `<div class="folio">${i<6?`<div><img data-action="zoom${i}" src="${imageURL(i)}" alt="${plates[i][0]}"><small>清 · 西洋楼铜版画　/　点击放大　 <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${plates[i][2]}">公共领域图版 ↗</a></small></div>`:`<div><p>乾隆时期的长春园里，湖中圆岛与北面的西洋楼，是两种不同的赏水方式。前者借船移动视线，后者常把人安放在一个等待水花升起的位置。</p><p>从北岸向南行舟，试着把牌楼、方亭和主阁依次收入眼中。</p></div>`}
  <div><p>${s.text}</p><p class="desc small">${refs(s.refs)}</p>${playing?act('go'+stops.indexOf(s),'前往此景','primary'):act('tab8','查阅来源')}</div></div>`
@@ -186,7 +186,7 @@ function begin(roam=false){
  playing=true;free=roam;home.hidden=true;hud.hidden=false
  setPos(step===6?0:step);questUI()
  if(!roam)travelCard('乾隆年间 · 盛景','穿越入画','循着水声，走进六幅铜版画')
- if(step===0&&!roam)panel('start','序章　/　虚构故事','一卷散落的水法图',`<p>你是今日的图档整理员。六幅西洋楼铜版画里夹着一张未署名的便笺。</p><p>“水法，便是喷泉。沿水声去寻，先到谐奇趣的弧廊之下。读完这六张图，替我补上湖心的一页。”</p><p class="desc small">按 W 走向金色标记，按 E 读图。拖动鼠标环顾，按 M 打开地图。每完成一章自动记录进度。</p><div class="row">${act('close','接下画卷','primary')}${act('free','自由游园')}</div>`)
+ if(step===0&&!roam)panel('start','序章　/　虚构故事','一卷散落的水法图',`<p>你是来园里访古的小游客。六幅西洋楼铜版画里夹着一张未署名的便笺。</p><p>“水法，便是喷泉。沿水声去寻，先到谐奇趣的弧廊之下。读完这六张图，替我补上湖心的一页。”</p><p class="desc small">按 W 走向金色标记，按 E 读图。拖动鼠标环顾，按 M 打开地图。每完成一章自动记录进度。</p><div class="row">${act('close','接下画卷','primary')}${act('free','自由游园')}</div>`)
 }
 function complete(){
  if(step>=6)return
@@ -209,7 +209,7 @@ function releaseLamp(){
  const sy=actor.root.rotation.y
  for(let dd=2;dd<=10;dd+=.5){
   const X=pos.x+Math.sin(sy)*dd,Z=pos.z-Math.cos(sy)*dd
-  if(player.isWater(X,Z)){x=X;z=Z;found=true;break}
+  if(Z>36&&player.isWater(X,Z)){x=X;z=Z;found=true;break}
  }
  lotus.release(x,z)
  toast('荷灯漂向湖心')
@@ -240,16 +240,16 @@ function finishEnc(withAction){
  }else if(first){
   toast(`收入游园见闻 ${metCount()}/${ENCOUNTERS.length}`)
  }
- if(metCount()===ENCOUNTERS.length)setTimeout(()=>toast('三段画中相遇已集齐，可在菜单“奇遇手札”回看'),2800)
+ if(metCount()===ENCOUNTERS.length)setTimeout(()=>toast('三段见闻已集齐，可在菜单“奇遇手札”回看'),2800)
  activeNpc=null
 }
 function handbook(){
  panel('encBook','画中奇遇　/　游园见闻',`奇遇手札 ${metCount()}/${ENCOUNTERS.length}`,
  `<div class="sites">${ENCOUNTERS.map((d,i)=>{
   const got=!!metEnc[d.id]
-  return `<button data-action="${got?'encView'+i:'encLocked'}"><span>${got?'已相遇 · '+d.role:'尚未相遇'}</span>${got?d.name:'？？？'}</button>`
+  return `<button data-action="${got?'encView'+i:'encLocked'}"><span>${got?'已收录 · '+d.role:'尚未收录'}</span>${got?d.name:'？？？'}</button>`
  }).join('')}</div>
- <p class="small desc">沿西洋楼与湖岸与三位“画中人”交谈，可行礼、道别、放荷灯。人物与对话均为虚构，形制参考清代图档与考古资料。</p>
+ <p class="small desc">在谐奇趣翻读工匠手札，到黄花阵与灯儿道别，最后在渡口读航图、放荷灯。人物与对话均为虚构，形制参考清代图档与考古资料。</p>
  <div class="row">${act('close','继续游园','primary')}</div>`)
 }
 function showTask(){
@@ -305,7 +305,7 @@ function action(id){
  }
  if(id.startsWith('go')){setPos(+id.slice(2));toast('已抵达 · '+(+id.slice(2)===5?'湖岸码头':stops[+id.slice(2)].name));return}
  if(id.startsWith('encView')){talk(ENCOUNTERS[+id.slice(7)]);return}
- if(id==='encLocked'){toast('先到园中找到这位画中人');return}
+ if(id==='encLocked'){toast('先在园中寻找对应的金色标记');return}
  if(id.startsWith('answer')){
   if(+id.slice(6)===stops[step].answer)complete();else $('clue').textContent=stops[step].clue
   return
@@ -349,7 +349,7 @@ function action(id){
   case 'light':world.light(night=!night);toast(night?'暮色':'晴昼');break
   case 'portrait':{
    if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=4.35;toast('回到跟随视角')}
-   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.05;radius=1.12;toast('人物特写 · 拖动旋转，按 O 返回')}
+   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.05;radius=actor.boy?.945:1.12;toast('人物特写 · 拖动旋转，按 O 返回')}
    break
   }
   case 'camera':if(radius<2.4){radius=4.35;yaw=-actor.root.rotation.y}mode=(mode+1)%3;toast(['跟随视角','第一人称','高空俯瞰'][mode]);break
@@ -418,7 +418,7 @@ function walk(dt){
  actor.boat.position.copy(pos);actor.boat.position.y-=.13;actor.boat.rotation.y=actor.root.rotation.y
  actor.root.visible=mode!==1
  const portrait=mode===0?clamp((2.4-radius)/1.6,0,1):0
- const focus=pos.clone();focus.y=player.cameraHeight+(mode===1?1.58:1.37+.16*portrait)
+ const focus=pos.clone();focus.y=player.cameraHeight+(actor.boy?(mode===1?1.11:1.07+.038*portrait):(mode===1?1.58:1.37+.16*portrait))
  let r=mode===2?43:mode===1?0:radius
  let a=mode===2?1.33:pitch
  const forward=new T.Vector3(Math.sin(yaw)*Math.cos(a),-Math.sin(a),-Math.cos(yaw)*Math.cos(a))
@@ -447,7 +447,7 @@ function walk(dt){
  nearNpc=near<0?npcHit:null
  $('use').hidden=near<0&&!nearbyPark&&!nearNpc
  if(near<0&&nearNpc){
-  let prompt='<kbd>E</kbd>交谈 · '+nearNpc.d.name
+  let prompt='<kbd>E</kbd>'+(nearNpc.d.id==='maid'?'交谈':'读手札')+' · '+nearNpc.d.name
   if($('use').innerHTML!==prompt)$('use').innerHTML=prompt
  }else if(near<0&&nearbyPark){
   let prompt='<kbd>E</kbd>了解 · '+nearbyPark.name
@@ -474,7 +474,7 @@ function walk(dt){
 function renderView(){
  updateShadow(player.held)
  const p=camera.position
- const distance=actor.root.visible?Math.hypot(p.x-pos.x,p.y-pos.y-1.54,p.z-pos.z):Infinity
+ const distance=actor.root.visible?Math.hypot(p.x-pos.x,p.y-pos.y-(actor.boy?1.1:1.54),p.z-pos.z):Infinity
  draw(distance<2.48?distance:0)
 }
 let last=performance.now()
@@ -487,7 +487,7 @@ function animate(now){
  time+=dt
  if(!playing){actor.cast.visible=actor.root.visible=actor.boat.visible=false;display(time)}
  else {walk(dt);if(racing){elapsed+=dt;raceTime()}}
- populateTick(dt,time,playing?pos:camera.position)
+ populateTick(dt,time,playing?pos:camera.position,era)
  world.tick(time,camera);renderView()
 }
 // Gallery links open free exploration without changing the story save.
@@ -516,7 +516,7 @@ window.testWorld={get state(){return {...player.debug,step,near,dialog,era,boati
 if(location.search.includes('audit'))Object.assign(window.testWorld,{
  world,actor,player,places,stops,scene,camera,renderer,eraSet,visit,setPos,crowd:populateTick,
  stand(x,z,a=0){keys.clear();pos.set(x,0,z);yaw=a;actor.root.rotation.y=-a;player.reset();walk(0)},
- advance(dt){time+=dt;walk(dt);populateTick(dt,time,pos)},
+ advance(dt){time+=dt;walk(dt);populateTick(dt,time,pos,era)},
  frame(){world.tick(time,camera);renderView()},
  view(x,y,z,X,Y,Z,f=57,self=false){
   actor.cast.visible=self&&actor.cast.visible;actor.root.visible=self

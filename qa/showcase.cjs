@@ -5,12 +5,12 @@ const views={
  front:[-91,6.4,31,-91,6,-11,53],
  water:[-93,2.04,7.25,-91,2.15,-1.1,59],
  stonefish:[-93.59,1.88,1.03,-95.94,1.55,-1.02,39],
- face:[-91.15,1.61,12.62,-91,1.585,12.04,34,true],
- profile:[-91.46,1.57,12.21,-91,1.586,12.03,39,true],
- rear:[-90.64,1.63,11.34,-91,1.439,12,53,true],
- dress:[-91.83,1.27,14.2,-91,.92,12,49,true],
- lantern:[-89.32,1.32,16.12,-91,1.03,18,48,true],
- jump:[-87.21,1.75,20,-91,1.44,16.9,40,true],
+ face:[-91.267,1.173,12.668,-91,1.139,12.04,32,true],
+ profile:[-91.55,1.16,12.21,-91,1.139,12.03,39,true],
+ rear:[-90.64,1.16,11.34,-91,1.051,12,53,true],
+ dress:[-91.83,1.04,14.09,-91,.712,12,39,true],
+ lantern:[-89.71,1.11,16.49,-91,.749,18,42,true],
+ jump:[-88.24,1.63,18.1,-91,1.359,16.9,44,true],
  haiyan:[-35,4,-13,2,5,-15,52],
  window:[-10.3,2.3,-.9,-3,3,1,46],
  fountain:[87,4.4,13,87,5,-26,55],
@@ -18,7 +18,11 @@ const views={
  island:[-38,3,60,-38,7,97,54],
  court:[-554,33,383,-571,2,345,51],
  rearhall:[-570,2.5,337,-571,4.7,327,68],
- idle:[-91.72,1.39,14.06,-91,.99,12,52,true],
+ idle:[-91.72,.978,14.06,-91,.7,12,39,true],
+ screen:[87,2.69,-.9,87,3,18.7,56],
+ stonework:[87,2.69,-.9,87,3,18.7,56],
+ antlers:[91,3.17,-4.63,87,3.8,-12.4,56],
+ lanternMaze:[-84,8.3,-28,-91,3.7,-55,53],
  north:[-89.24,2.98,-30.81,-91,1.12,-27.31,68],
  balcony:[-10.816,7.081,-9.32,-3.139,7.631,-5.717,54],
  clock:[-29,2.57,-7,-13,2.88,-15,59],
@@ -75,12 +79,14 @@ const views={
      press('Space',false);press('KeyW',false)
     }
    }
+   if(n==='stonework')w.eraSet(true)
    if(n==='haiyan')w.world.hydraulics.setHour(-1)
    if(n==='clock'){w.setPos(2);w.walk(0);w.world.hydraulics.setHour(-1);press('KeyY');press('KeyY',false)}
    if(n==='sunset'){w.setPos(5);w.walk(0);press('KeyT');press('KeyT',false)}
    if(n==='portrait'){press('KeyO');press('KeyO',false);w.walk(0)}
    if(v)w.view(...v);else w.frame()
    if(n==='clock')w.world.hydraulics.setHour(-1)
+   if(n==='stonework')w.eraSet(false)
    if(w.renderer.getContext().getError())throw Error('WebGL render failure: '+n)
    return [snap(),w.state.pos]
   },[name,views[name]])
@@ -95,7 +101,7 @@ const views={
     if(!j){
      if(shot===0)w.stand(-91,12,Math.PI)
      if(shot===1){w.setPos(0);w.walk(0);press('KeyF');press('KeyF',false)}
-     if(shot===2)w.setPos(0)
+     if(shot===2)w.setPos(3)
      if(shot===3)w.setPos(2)
      w.renderer.shadowMap.needsUpdate=true
     }
@@ -108,12 +114,12 @@ const views={
     const [x,y,z]=w.state.pos
     if(shot===0){
      const a=-.61+.85*s,r=.68+.81*s
-     w.view(x+r*Math.sin(a),1.63-.21*s,z+r*Math.cos(a),x,1.574-.26*s,z,36,true)
+     w.view(x+r*Math.sin(a),1.18-.145*s,z+r*Math.cos(a),x,1.138-.226*s,z,36,true)
     }else if(shot===1){
      const r=1.65+2.18*s,a=.44+2.33*s
-     w.view(x+r*Math.sin(a),1.54+.57*s,z-r*Math.cos(a),x,1.15-.21*s+y*.74,z,44,true)
+     w.view(x+r*Math.sin(a),1.145+.604*s,z-r*Math.cos(a),x,.851-.18*s+y*.74,z,44,true)
     }else if(shot===2){
-     w.view(-94.33+3.33*s,3.04+2.03*s,19.6+7.8*s,-91,6.13+1.15*s,-11,55)
+     w.view(91.6-4.6*s,3.19+1.84*s,-4.7+12.8*s,87,3.82+1.12*s,-13-5*s,56)
     }else{
      w.view(-29.5-6.8*s,3.35+2.36*s,-10-5*s,1,5.83,-15,55)
     }

@@ -48,9 +48,9 @@ export function lotusFleet(scene){
   core.position.y=.1;g.add(core)
   const halo=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
   halo.scale.set(1.25,1.25,1);halo.position.y=.14;g.add(halo)
-  g.position.set(x,-.28,z)
+  g.position.set(x,-.55,z)
   scene.add(g)
-  items.push({g,age:0,phase:Math.random()*6.28})
+  items.push({g,age:0,phase:items.length*2.4})
   while(items.length>8)scene.remove(items.shift().g)
  }
  function update(dt,t){
@@ -58,7 +58,7 @@ export function lotusFleet(scene){
    const it=items[i]
    it.age+=dt
    it.g.position.z+=dt*.55
-   it.g.position.y=-.28+Math.sin(t*2+it.phase)*.035
+   it.g.position.y=-.55+Math.sin(t*2+it.phase)*.035
    it.g.rotation.y+=dt*.18
    it.g.scale.setScalar(Math.min(1,it.age*.9))
    if(it.age>28){scene.remove(it.g);items.splice(i,1)}

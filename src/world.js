@@ -11,6 +11,7 @@ import {detailing} from './details.js'
 import {layout,terrain,places} from './park.js'
 import {gardens} from './gardens.js'
 import {basin,waterworks} from './water.js'
+import {viewingCourt} from './viewcourt.js'
 import {waterfowl} from './wildlife.js'
 import {model,carved} from './workshop.js'
 import * as T from 'three'
@@ -360,7 +361,7 @@ export function build(scene,renderer){
  }
  const {stone,bed,reed,flower,topiary,lotus,scholar}=planting({texture,stamp,block,ao,box,beam,ball,cyl,local})
  const detail=craft({stamp,local,box,cyl,ball,beam,block,ao,bed,reed,flower,frieze,hang,hip,sign})
- const furnishings=['海棠池、弧廊与八角楼','八方亭、莲灯与石灯','铜首石身水钟、弧梯与蚌壳泉','鹿犬铜雕、塔泉与石栏','石屏浮雕、花坛与石灯','牌楼、重檐配殿与白皮松']
+ const furnishings=['海棠池、弧廊与八角楼','树圈、八方石亭与莲灯','铜首石身水钟、弧梯与蚌壳泉','鹿角八水、十犬与卷尾兽','五扇石屏、双塔与西洋门','牌楼、重檐配殿与白皮松']
  function sprays(x,z,r,n,h){
   for(let i=0;i<n;i++){
    let a=i*tau/n
@@ -393,9 +394,6 @@ export function build(scene,renderer){
  local(-91,-18,0,()=>{
   pave(0,8,57,40);group=ancient
   westCourt({stamp,cylinder,local,box,cyl,ball,beam,block,platform,stair,hip,rosette,rail,baluster,arch,sign,jet,pool,bay,curl,ao,bed,vase})
-  // 南入口两侧的守门狮与门海，强化弧廊围合的仪式感（纯视觉，不挡游览路径）。
-  detail.lion(-5.7,26.4,.95);detail.lion(5.7,26.4,.95)
-  detail.vat(-12.8,9.9,.82);detail.vat(12.8,9.9,.82)
   group=ruins;floorRuins(31,10);rubble(0,14,37,11,28)
   for(let s of [-1,1])for(let j=0;j<5;j++)pillar(s*(21-j*.56),6+j*2.4,0,rand()*3+.66)
   group=common
@@ -404,13 +402,23 @@ export function build(scene,renderer){
  local(-91,-55,0,()=>{
   pave(0,0,42,46,0xd3be92)
   function wall(x,z,w,d){
-   box(x,.58,z,w,1.16,d,0x878978);box(x,1.2,z,w+.12,.13,d+.12,lit)
+   box(x,.558,z,w,1.116,d,0x777f78);box(x,1.154,z,w+.12,.092,d+.12,lit)
    box(x,.15,z,w+.13,.27,d+.13,trim);block(x,z,w,d,1.3)
    maze.push([x-91,z-55,w,d])
    let n=Math.ceil(Math.max(w,d)/2.4)
    for(let i=0;i<=n;i++){
     let X=x+(w>d?w*(i/n-.5):0),Z=z+(w<d?d*(i/n-.5):0)
-    box(X,.67,Z,.58,1.29,.58,white);box(X,1.36,Z,.68,.15,.68,trim)
+    box(X,.621,Z,.514,1.198,.514,0xb6b2a2);box(X,1.242,Z,.612,.095,.612,trim)
+    if(i<n){
+     const length=Math.max(w,d)/n
+     local(X+(w>d?length/2:0),Z+(w<d?length/2:0),w>d?0:pi/2,()=>{
+      for(let s of [-1,1])for(let k=0;k<3;k++)for(let m of [-1,1]){
+       const xx=(k-1)*(length-.466)/3
+       box(xx,.694,.225*s,.42,.057,.041,0xb6b6a4,0,0,m*pi/4)
+       box(xx,.694+.219*m,.223*s,.358,.044,.044,0xbcbdae)
+      }
+     })
+    }
    }
   }
   for(let side=0;side<4;side++){
@@ -431,6 +439,24 @@ export function build(scene,renderer){
    detail.guard(6.4*s,21.48,.93)
    bed(4.1*s,21.29,2,9)
    pillar(2.32*s,20,0,3.2);vase(s*2.32,3.2,20,.8);if(s==1)arch(0,2.8,20,2.29,.55,lit)
+  }
+  // Corner tree rings and three-tier shrubs in the engraved south view.
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   const x=sx*14.34,z=sz*14.34
+   local(x,z,0,()=>{
+    cyl(0,.19,0,.766,.38,trim,1,8)
+    cyl(0,.389,0,.827,.094,white,1,8)
+    cyl(0,.438,0,.683,.043,0x554438,1,8)
+    block(0,0,1.436,1.436,1.25)
+    topiary(0,0,.986,5)
+   })
+  }
+  for(const s of [-1,1])for(const h of [8,12,16,20])for(const k of [-1,1]){
+   const x=k*(h-2.43)
+   local(x,s*h,0,()=>{
+    cyl(0,1.746,0,.027,.971,0x543520)
+    for(let j=0;j<3;j++)ball(0,1.529+j*.246,0,.246-.043*j,.158-.016*j,.246-.043*j,0x4b6532)
+   })
   }
   octagon(0,0)
   cyl(0,1.16,0,.32,.96,bronze,.51)
@@ -671,11 +697,17 @@ export function build(scene,renderer){
   for(let i=-6;i<=6;i++)ball(i*.24,9.37-abs(i)*.14,.22,.28,1.11,.43,lit,0,0,-i*.16)
   ball(0,9.1,.7,.86,.95,.34,trim);vase(0,9.92,0)
   for(let i=-5;i<=5;i++)jet(i*.21,6.55-abs(i)*.31,.66,i*.46,.6,6,1.45)
-  pool(0,9,7.2,5.1)
-  function animal(deer){
+  pool(0,9,7.81,5.6,24)
+  function animal(deer,curled=false){
    let c=deer?0x854f29:0x49372c
    ball(0,1,0,.24,.33,.76,c)
-   beam(0,1.14,-.53,.08,1.24,-1.18,.088,c,.16)
+   if(curled){
+    for(let j=0;j<15;j++){
+     const tail=t=>[.083*sin(t*6),1.38-.246*cos(t*5.5),-.74-.248*sin(t*5.5)]
+     beam(...tail(j/15),...tail((j+1)/15),.082-.002*j,c,.94)
+    }
+    for(let j=0;j<9;j++)ball(.207*sin(j*.698),1.351+.21*cos(j*.698),.54,.085,.123,.144,c)
+   }else beam(0,1.14,-.53,.08,1.24,-1.18,.088,c,.16)
    for(let k of [-1,1]){
     ball(k*.153,1.65,.97,.053,.05,.048,0x17120e)
     ball(k*.134,.91,.37,.14,.27,.21,c)
@@ -704,26 +736,21 @@ export function build(scene,renderer){
    let t=tau*i/10
    local(6.61*sin(t),9+4.53*cos(t),t+pi,()=>{cyl(0,.18,0,.78,.29,trim,1,10,.96);animal(false);jet(0,1.57,1.18,0,.17,2.58+1.648*sin(t)**2,1.58)},.35)
   }
-  jet(0,1.58,10.04,0,.52,11,7)
+  for(const s of [-1,1])local(s*6.77,9,-s*pi/2,()=>{
+   cyl(0,.17,0,.78,.34,trim,1,16,1.003);animal(false,true)
+   jet(0,1.57,1.18,0,.18,4.59,1.91)
+  },.34)
+  // The bronze stag's antlers provide four outlets each.
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+   const target=at(s*(2.37+i*.606),.52,6.76+i*1.53)
+   local(0,9,-1.03,()=>{
+    const x=i===3?.53:.36+i*.13,y=i===3?2.62:2.29+i*.19,z=i===3?.37:.9-i*.1
+    const a=at(s*x,y,z)
+    jets.push([a,target,2.76+i*.54])
+   },1.28)
+  }
+  viewingCourt({local,box,cyl,beam,ball,block,platform,stair,pillar,vase,arch,rosette,common,ancient,layer:v=>{group=v}})
   group=common
-  for(let j=-2;j<=2;j++)local(j*3.46,41-j*j*.35,pi+.2*j,()=>{
-   box(0,.64,0,3.6,1.26,1.42,trim)
-   let h=group
-   group=ancient
-   box(0,3.55,0,3.52,5.4,.73,white);box(0,3.33,.4,2.49,4.2,.16,trim)
-   box(0,3.33,.49,2.14,3.99,.14,lit);pillar(-1.73,.45,1,5.5,.2)
-   box(0,6.44,0,3.8,.39,1.34,lit);vase(0,6.59,0,.8)
-   for(let k=0;k<5;k++){
-    let X=.47*sin(k*2),Y=2.06+k*.6
-    ornament(X,Y,.77,.41)
-    beam(X,Y,.65,0,Y-.44,.65,.058,trim)
-   }
-   group=h
-  })
-  block(0,40,18,3)
-  for(let s of [-1,1]){detail.guard(s*9.37,37.71,.92);bed(s*10.31,39.2,2,12);bed(s*12.49,39,1,8)}
-  // 观水法石屏前的一对石狮，分列御道两侧。
-  detail.lion(-7.7,33.4,.84);detail.lion(7.7,33.4,.84)
  })
  // Lakeside buildings
  function pavilion(w,y,h,open=true,double=true,bays=4,glaze=0x324b4d){

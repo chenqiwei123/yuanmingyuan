@@ -42,6 +42,15 @@ async function check(){
    await p.waitForFunction(()=>!!window.testWorld,null,{timeout:60000})
    return p.evaluate(()=>testWorld.state)
   }
+  await visit('?scene=谐奇趣&audit')
+  const model=await p.evaluate(()=>{
+   const w=testWorld;w.advance(.02)
+   const names=[]
+   w.actor.body.traverse(o=>{if(o.isMesh)names.push(o.name)})
+   return [w.actor.boy,w.actor.body.visible,names.filter(n=>n==='trouser').length,w.crowd.walkers.filter(r=>r.npc.root.visible).length]
+  })
+  assert.deepEqual(model,[true,true,2,0])
+  console.log('Default boy, both legs and historic scene OK')
   await visit('')
   assert(await p.locator('#home').isVisible())
   await action('play');await action('close')

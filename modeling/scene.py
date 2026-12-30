@@ -138,7 +138,8 @@ camera('方壶胜境',(-236,-42,5),(-255,0,5),36)
 camera('海晏堂弧梯',(-12,.63,4.2),(-6.3,6.34,2.89),23)
 camera('花石',(-21.5,-1.21,1.52),(-15.91,-3.63,1.18),34)
 camera('海晏堂正面',(-35,13,4),(2,15,5),22)
-camera('人物特写',(-91.21,-5.59,1.66),(-91,-6.3,1.59),43)
+camera('人物特写',(-91.21,-5.59,1.18),(-91,-6.3,1.135),34)
+camera('观水法', (87,.9,2.69),(87,-18.7,3),18)
 scene.camera=camera('海岳开襟',(6,-50,8),(-38,-97,8.5),28)
 light=bpy.data.lights.new('晴昼','SUN');light.energy=3.1;light.angle=.075;light.color=(1,.89,.69)
 ob=bpy.data.objects.new('日光',light);group('00 镜头与灯光').objects.link(ob);ob.rotation_euler=(-.81,-.72,.05)
@@ -162,4 +163,4 @@ for area in bpy.context.screen.areas:
   space.shading.color_type='VERTEX';space.overlay.show_overlays=False
   space.clip_end=3000;space.region_3d.view_perspective='CAMERA'
 print('triangles',tris,'objects',len(scene.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·图档复原.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·童游水法.blend'),compress=True)

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import shapes from './portrait.json'
+import child from './boy.json'
 import skin from '../assets/portrait/face.jpg'
 import eyes from '../assets/portrait/eyes.jpg'
 import brows from '../assets/portrait/eyebrow001.png'
@@ -7,9 +8,10 @@ import lashes from '../assets/portrait/eyelashes01.png'
 
 const cache={},loader=new T.TextureLoader()
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-function meshData(id){
- if(cache[id])return cache[id]
- const [v,f]=shapes[id],data=new DataView(bytes(v).buffer),p=[],n=[],tint=[],uv=[]
+function meshData(id,boy=false){
+ const key=boy?'boy/'+id:id
+ if(cache[key])return cache[key]
+ const [v,f]=(boy?child:shapes)[id],data=new DataView(bytes(v).buffer),p=[],n=[],tint=[],uv=[]
  for(let i=0;i<data.byteLength;i+=22){
   for(let j=0;j<3;j++){
    p.push(data.getFloat32(i+j*4,true))
@@ -21,7 +23,7 @@ function meshData(id){
  const g=new T.BufferGeometry()
  for(const [key,arr] of Object.entries({position:p,normal:n,color:tint,uv}))g.setAttribute(key,new T.Float32BufferAttribute(arr,key==='uv'?2:3))
  g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(f).buffer),1))
- return cache[id]=g
+ return cache[key]=g
 }
 // Thread, tendrils and embroidered plum blossoms in the robe's own UV space.
 function brocade(){
@@ -103,7 +105,21 @@ mats.brows.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
   '#include <map_fragment>\n diffuseColor.a=1.0-pow(1.0-diffuseColor.a,5.5);')
 }
-export function dress(body,arms,legs,hero,tone){
+// Undyed tabby weave for the child's tunic and leg bindings.
+const weave=document.createElement('canvas');weave.width=weave.height=256
+const warp=weave.getContext('2d')
+warp.fillStyle='#fffcf7';warp.fillRect(0,0,256,256)
+for(let i=0;i<256;i+=2){
+ warp.fillStyle='rgba(61,40,23,'+(.048+.038*Math.sin(i*31))+')'
+ warp.fillRect(i,0,1,256);warp.fillRect(0,i,256,1)
+}
+const cloth=mats.robe.clone()
+cloth.map=new T.CanvasTexture(weave)
+cloth.map.wrapS=cloth.map.wrapT=T.RepeatWrapping;cloth.map.repeat.set(5,6)
+cloth.map.colorSpace=T.SRGBColorSpace;cloth.map.anisotropy=4
+cloth.roughness=.89;cloth.sheen=.14
+mats.linen=cloth
+export function dress(body,arms,legs,hero,tone,boy=false){
  const head=new T.Group()
  head.position.y=1.425;body.add(head)
  if(!hero){
@@ -111,7 +127,8 @@ export function dress(body,arms,legs,hero,tone){
   head.scale.set(.943+k*.106,.975+.052*(1-k),.989+.026*k)
  }
  function part(parent,id,mat=mats[id]){
-  let g=meshData(id)
+  let g=meshData(id,boy)
+  if(boy&&mat===mats.robe)mat=cloth
   if(tone&&mat===mats.robe){
    g=g.clone()
    const c=g.attributes.color,base=new T.Color(tone)
@@ -138,12 +155,12 @@ export function dress(body,arms,legs,hero,tone){
   if(![0,1,2].includes(i))continue
   const geom=ob.geometry.clone(),open=geom.attributes.position,closed=open.clone()
   for(let j=0;j<open.count;j++){
-   const x=open.getX(j),y=open.getY(j),z=open.getZ(j),dx=(Math.abs(x)-.031)/.0168
-   const dy=y-1.5487-.0011*dx
-   if(i===1){closed.setZ(j,z+.006);continue}
+   const x=open.getX(j)/(boy?1.389:1),y=open.getY(j),z=open.getZ(j)/(boy?1.224:1),dx=(Math.abs(x)-.031)/.0168
+   const dy=y-(boy?1.556:1.5487)-.0011*dx
+   if(i===1){closed.setZ(j,open.getZ(j)+.006);continue}
    const weight=(1-T.MathUtils.smoothstep(Math.abs(dx),.69,1.08))*(1-T.MathUtils.smoothstep(Math.abs(dy),.0044,.013))*T.MathUtils.smoothstep(-z,.099,.107)
    closed.setY(j,y-weight*(dy+.0022))
-   closed.setZ(j,z-weight*.0019)
+   closed.setZ(j,open.getZ(j)-weight*.0019)
   }
   geom.morphAttributes.position=[closed]
   ob.geometry=geom;ob.updateMorphTargets();blinking.push(ob)
@@ -155,6 +172,23 @@ export function dress(body,arms,legs,hero,tone){
  arms.forEach((a,i)=>{
   part(a,i?'right':'left',mats.robe)
   part(legs[i],'shoe')
+  if(boy){
+   const pants=part(legs[i],'trouser',cloth)
+   pants.geometry=pants.geometry.clone()
+   const {position:p,normal:n}=pants.geometry.attributes
+   const original=p.array.slice(),normals=n.array.slice()
+   legs[i].userData.bend=(angle)=>{
+    const c=Math.cos(angle),s=Math.sin(angle)
+    for(let j=0;j<p.count;j++){
+     const k=j*3,y=original[k+1],z=original[k+2],w=T.MathUtils.smoothstep(-y,.255,.44)
+     if(!w)continue
+     const ny=normals[k+1],nz=normals[k+2]
+     p.setY(j,y+w*((c-1)*(y+.35)-s*z));p.setZ(j,z+w*(s*(y+.35)+(c-1)*z))
+     n.setY(j,ny+w*((c-1)*ny-s*nz));n.setZ(j,nz+w*(s*ny+(c-1)*nz))
+    }
+    p.needsUpdate=n.needsUpdate=true
+   }
+  }
  })
  return function animate(phase,v,t,air=0,dist=0){
   if(!reduced){
@@ -167,7 +201,7 @@ export function dress(body,arms,legs,hero,tone){
   head.rotation.x=.019*Math.cos(t*1.9)-.063*air-.59*body.rotation.x
   crown[1].position.x=.00081*glance
   // A slight lag in the hanging beads follows the turn without moving the bun.
-  crown[5].rotation.z=.0041*Math.sin(phase-.32)*v+.0018*glance
+  if(!boy)crown[5].rotation.z=.0041*Math.sin(phase-.32)*v+.0018*glance
   crown[5].position.x=1.559*crown[5].rotation.z
   if(!hero){
    crown[0].geometry=meshData(dist>15?'faceDistant':'face')
@@ -179,6 +213,13 @@ export function dress(body,arms,legs,hero,tone){
   for(let i=0;i<p.count;i++){
    const x=base[i*3],y=base[i*3+1],z=base[i*3+2]
    if(y>.9)continue
+   if(boy){
+    const weight=T.MathUtils.smoothstep(.96-y,0,.38)
+    const speed=v*Math.sin(phase-3*y)
+    const spread=air*.49+Math.abs(stride)*.4
+    p.setXYZ(i,x*(1+.04*weight*v),y+weight*(air*.082+Math.abs(stride)*.024),z*(1+weight*spread)+weight*(.17*stride*x+.016*speed-.05*air))
+    continue
+   }
    const f=Math.max(0,(.86-y)/.74),flow=(1-air)*stride-air
    p.setXYZ(i,x*(1+.05*v*f+.045*air*f),y+f*(air*.049+Math.abs(stride)*.013),z*(1+f*(.39*air+.39*Math.abs(flow)))+f*(.203*flow*x/.27+.008*Math.sin(t*2+9*x)+.018*v*Math.cos(phase-4*y)))
   }

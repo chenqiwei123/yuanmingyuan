@@ -9,10 +9,10 @@
 | 实机截图 | 进入游园 | 近看什么 | 落点 |
 |---|---|---|---|
 | <img src="scene01.jpg" width="256" alt="谐奇趣"> | [谐奇趣](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%B0%90%E5%A5%87%E8%B6%A3) | 海棠池、弧廊与八角楼 | 步行 |
-| <img src="scene02.jpg" width="256" alt="黄花阵"> | [黄花阵](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E9%BB%84%E8%8A%B1%E9%98%B5) | 八方亭、莲灯与石灯 | 步行 |
+| <img src="scene02.jpg" width="256" alt="黄花阵"> | [黄花阵](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E9%BB%84%E8%8A%B1%E9%98%B5) | 树圈、八方石亭与莲灯 | 步行 |
 | <img src="scene03.jpg" width="256" alt="海晏堂"> | [海晏堂](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E6%99%8F%E5%A0%82) | 铜首石身水钟、弧梯与蚌壳泉 | 步行 |
-| <img src="scene04.jpg" width="256" alt="大水法"> | [大水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%A4%A7%E6%B0%B4%E6%B3%95) | 鹿犬铜雕、塔泉与石栏 | 步行 |
-| <img src="scene05.jpg" width="256" alt="观水法"> | [观水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | 石屏浮雕、花坛与石灯 | 步行 |
+| <img src="scene04.jpg" width="256" alt="大水法"> | [大水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E5%A4%A7%E6%B0%B4%E6%B3%95) | 鹿角八水、十犬与卷尾兽 | 步行 |
+| <img src="scene05.jpg" width="256" alt="观水法"> | [观水法](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E8%A7%82%E6%B0%B4%E6%B3%95) | 五扇石屏、双塔与西洋门 | 步行 |
 | <img src="scene06.jpg" width="256" alt="海岳开襟"> | [海岳开襟](https://chenqiwei123.github.io/yuanmingyuan/?scene=%E6%B5%B7%E5%B2%B3%E5%BC%80%E8%A5%9F) | 牌楼、重檐配殿与白皮松 | 步行 |
 
 ## 圆明园 · 二十景

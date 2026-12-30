@@ -54,6 +54,8 @@ export function motion(scene,world,actor,toast){
   return Math.max(floor(x,z)+.008,bridgeY(x,z),base)
  }
  const lamps=[],model=handLantern()
+ const size=actor.boy?.71:1,handleHeight=.717*size
+ model.scale.setScalar(size)
  const glow=new T.PointLight(0xff9847,0,4.8,1.7)
  scene.add(glow)
  for(const [x,z,yaw] of [...stops.map(s=>s.spawn),...places.map(arrival)]){
@@ -62,7 +64,7 @@ export function motion(scene,world,actor,toast){
    const a=yaw+1.14+i*.314159
    const X=x+Math.sin(a)*r,Z=z-Math.cos(a)*r
    if(!water(X,Z)&&!hit(X,Z,.36)&&regionAt(X,Z)>=0){
-    lamp.position.set(X,surface(X,Z)+.717,Z)
+    lamp.position.set(X,surface(X,Z)+handleHeight,Z)
     break outer
    }
   }
@@ -74,7 +76,7 @@ export function motion(scene,world,actor,toast){
  let origin=new T.Vector3(),hand=new T.Vector3(),transition=0,releasing=null
  function reset(){
   velocity=land=gesture=grip=transition=0;air=false;carried=releasing=null;emote=null
-  for(const l of lamps){l.position.copy(l.home);l.position.y=surface(l.position.x,l.position.z)+.717;l.rotation.set(0,0,0)}
+  for(const l of lamps){l.position.copy(l.home);l.position.y=surface(l.position.x,l.position.z)+handleHeight;l.rotation.set(0,0,0)}
   groundedAt=pos.y=surface(pos.x,pos.z);boat=water(pos.x,pos.z)
   nearest=null;glow.intensity=0
  }
@@ -102,7 +104,7 @@ export function motion(scene,world,actor,toast){
     const X=pos.x+Math.sin(side-a)*.82,Z=pos.z-Math.cos(side-a)*.82
     if(regionAt(X,Z)<0||hit(X,Z,.24)||water(X,Z)||Math.abs(surface(X,Z)-pos.y)>.32)continue
     releasing=carried;carried=null
-    origin.copy(releasing.position);releasing.to=new T.Vector3(X,surface(X,Z)+.717,Z)
+    origin.copy(releasing.position);releasing.to=new T.Vector3(X,surface(X,Z)+handleHeight,Z)
     transition=1;return
    }
    toast('请到平坦处放下提灯')
@@ -157,7 +159,7 @@ export function motion(scene,world,actor,toast){
    if(l===carried||l===releasing)continue
    const d=Math.hypot(pos.x-l.position.x,pos.z-l.position.z)
    l.visible=d<48
-   if(d<best&&Math.abs(l.position.y-.717-pos.y)<.54&&!boat&&!air){nearest=l;best=d}
+   if(d<best&&Math.abs(l.position.y-handleHeight-pos.y)<.54&&!boat&&!air){nearest=l;best=d}
   }
   const smooth=transition*transition*(3-2*transition)
   if(carried){
@@ -172,7 +174,7 @@ export function motion(scene,world,actor,toast){
   }
   const light=carried||releasing||nearest
   glow.intensity=light?1.45:0
-  if(light){glow.position.copy(light.position);glow.position.y-=.42}
+  if(light){glow.position.copy(light.position);glow.position.y-=.42*size}
   return boat
  }
  return {update,canMove,reset,jump,grab,playEmote,cancelEmote,surface,isWater:water,lamps,get held(){return carried},

@@ -27,9 +27,15 @@ module.exports=async({p,fs})=>{
   // Inspect the centre of each last ring against the inner lip (including lobes).
   const basins=w.world.blocks.filter(b=>b.ellipse&&'lobes' in b)
   let landings=0
+  const antlers=[0,0]
   const v=sets.stream.attributes.position
   for(let i=0;i<full[0].length;i+=36*6*6){
-   const end=full[0][i]+36*7
+   const start=full[0][i],end=start+36*7
+   if(Math.abs(v.getX(start)-87)<1&&Math.abs(v.getZ(start)+12)<1&&v.getY(start)>3.4){
+    // The sculpture is rotated -1.03 radians. Separate sides in stag space.
+    const lateral=Math.cos(1.03)*(v.getX(start)-87)+Math.sin(1.03)*(v.getZ(start)+12)
+    antlers[Number(lateral>0)]++
+   }
    let x=0,y=0,z=0
    for(let n=end;n<end+6;n++){x+=v.getX(n)/6;y+=v.getY(n)/6;z+=v.getZ(n)/6}
    if(y>.65)continue // raised fountain bowls
@@ -40,6 +46,7 @@ module.exports=async({p,fs})=>{
    }),'splash on dry ground '+[x,y,z].join(', '))
    landings++
   }
+  check(antlers.every(n=>n===4),'antler streams '+antlers)
   check(landings>40,'too few pool landings')
   const slots=[],totals=keys.map(()=>new Set())
   for(let a=0;a<13;a++){
@@ -104,7 +111,7 @@ module.exports=async({p,fs})=>{
   check(!w.state.blocked&&!w.state.boating,'rim blocked')
   w.frame()
   check(w.renderer.getContext().getError()===0,'WebGL error')
-  return {landings,slots,noon:full.map(z=>z.length),rim:z[0]}
+  return {antlers,landings,slots,noon:full.map(z=>z.length),rim:z[0]}
  })
  fs.writeFileSync('qa/v5/clock.json',JSON.stringify(result,null,2))
  console.log(result.landings,'pool landings. Water clock',result.slots.length,'watches and noon verified. Rim Z',result.rim)

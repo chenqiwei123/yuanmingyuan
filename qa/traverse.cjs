@@ -6,7 +6,7 @@ module.exports=async({p,click,key,wait,snap})=>{
   for(let [code,dist] of seq){
    const event=(name)=>window.dispatchEvent(new KeyboardEvent(name,{code:'Key'+code}))
    event('keydown')
-   for(let i=0;i<dist;i++){let {boating}=testWorld.state;testWorld.walk(1/(boating?7.8:3.78))}
+   for(let i=0;i<dist;i++){let {boating}=testWorld.state;testWorld.walk(1/(boating?2.35:3.78))}
    event('keyup');results.push(testWorld.state)
   }
   return results

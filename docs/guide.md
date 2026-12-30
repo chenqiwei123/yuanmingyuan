@@ -8,7 +8,7 @@
 
 [游园人近景](gallery/portrait.jpg) · [束发童子站姿](gallery/idle.jpg) · [海晏堂石窗套](gallery/balcony.jpg) · [正大光明门窗](gallery/hall.jpg) · [静态工程试渲染](gallery/cycles.jpg)
 
-主角为虚构的[束发童子](gallery/boy-side.jpg)，全身约 15.9 万个三角面。正面衣着参考人物剪影，发髻、交领、腰带、袖口、裤腿、绑腿和布鞋均另行建模。侧面、背面和关节动作属于美术推演。此造型没有对应的清代人物身份。游戏驱动眨眼、转头、步伐、握灯和屈膝，极端姿势下衣料仍可能相交。
+主角为虚构的[束发童子](gallery/boy-side.jpg)，全身约 20.5 万个三角面。正面衣着参考人物剪影，发髻、交领、腰带、袖口、裤腿、绑腿和布鞋均另行建模。侧面、背面和关节动作属于美术推演。此造型没有对应的清代人物身份。游戏驱动眨眼、转头、步伐、握灯和屈膝，极端姿势下衣料仍可能相交。
 
 使用参数 `?avatar=old` 可切回月白袍游园人，衣襟和花蝶纹样参考[故宫藏月白缎织彩百花飞蝶袷袍](https://www.dpm.org.cn/collection/embroider/230508.html)。`?avatar=girl` 和 `?avatar=man` 只用于切换玩家角色。游戏移除了原先无贴图的男路人与扫地模型。盛景中可见灯儿，遗址模式另有四位现代女游客，资源加载失败时隐藏对应路人。
 
@@ -20,9 +20,24 @@
 - 到海晏堂，在盛景中按 **Y** 或点击水钟，观察[子时的单股水流](gallery/clock.jpg)与[正午齐喷](gallery/haiyan.jpg)。单首按子鼠、丑牛至亥猪依次演示，午时马首与正午群喷分开演示。这个操作只控制生肖水流，不改变太阳位置。
 - 按 **J** 翻到同景铜版画，比较喷泉和门窗的位置。图录里也可查看来源链接。水钟的机械、管线、实际流量与计时误差未建模。
 
+## 近看铜首
+
+站在盛景中的海晏堂水池边，按 **I**。左右键只换取景位置，按 **Y** 则会同时调整水钟和取景。点击左右箭头或拖动镜头也可观察铜像。十二尊都有单独的头部轮廓、眼位与嘴部。水从各自口内的喷口发出。
+
+- [国家博物馆的鼠首和兔首](https://www.chnmuseum.cn/zx/gbxw/201307/t20130718_1590.shtml)用于区分耳形、口鼻比例和侧脸。
+- [《人民日报海外版》关于保利艺术博物馆藏品的报道](https://paper.people.com.cn/rmrbhwb/html/2023-07/15/content_26005841.htm)提供了牛角的弯向、虎额纹和鬃毛、猴面轮廓及野猪獠牙等细节。
+- [园方的马首回归展](https://www.yuanmingyuanpark.cn/xw/202012/t20201201_4437085.html)与[北京市政府的马首介绍](https://www.beijing.gov.cn/renwen/sy/whkb/201911/t20191114_1867395.html)用于参照额鬃、面颊和铜色。以上七尊按公开图文建模，均未使用文物扫描数据。
+- 龙、蛇、羊、鸡、狗依生肖形象和铜版画整体布局进行推演，界面标有「形制推演」。色泽、刻纹、石身衣褶和喷口孔径由游戏设计，不能用作鉴定依据。
+
+## 双桨与湖水
+
+[园方的水上游览资料](https://www.yuanmingyuanpark.cn/lyfw/ssyl/zjs/201012/t20101222_229196.html)区分了福海手划船与长春园手摇橹船。这条双桨木舟是为游戏设计的通用船型，不能据此判断清代御舟形制。玩家面朝船尾，按住 **W** 沿镜头指向前行。可拉远镜头看船尾和水面，也可以按 **O** 看人物近景。
+
+划桨时双手跟随桨柄，桨叶入水生成飞沫和向外扩散的波纹。镜面倒影叠加风浪，按视角改变反射强度。船的速度、侧倾和转向经过简化，未计算完整流场、浮力或船体与岸线的逐点碰撞。
+
 ## 花石与阶庭
 
-进入游戏，选择「启程寻迹」。从谐奇趣出发时，人物右前方有一盏橙色提灯。按 **F** [提起灯笼](gallery/boy-lift.jpg)，按空格跳跃。[落地](gallery/boy-land.jpg)后走到空地，再按 **F** 放下。灯具是虚构的互动道具，抓握只对这些提灯生效。登舟时可以带着灯，不能跳跃或取放。传送、切换时代会让提灯归位。
+进入游戏，选择「启程寻迹」。从谐奇趣出发时，人物右前方有一盏橙色提灯。按 **F** [提起灯笼](gallery/boy-lift.jpg)，按空格跳跃。[落地](gallery/boy-land.jpg)后走到空地，再按 **F** 放下。灯具是虚构的互动道具，抓握只对这些提灯生效。登舟时提灯会放在船头，靠岸后回到手里。乘舟时不能跳跃或取放提灯。传送、切换时代会让提灯归位。
 
 按 M 前往海晏堂。面向主楼，绕到喷泉两侧看兽首、芍药和山石。沿两边的石栏走上弧梯可以到上层门前。按 V 看第一人称近景。建筑内部未开放。远瀛观从大水法石龛外侧绕到后方，两边有直梯通往高台。
 
@@ -50,9 +65,9 @@ node modeling/snapshot.cjs
 blender --background --factory-startup --python-exit-code 1 --python modeling/scene.py
 ```
 
-- 生成的 `modeling/圆明三园·童游水法.blend` 包含场地、园林、盛景、遗址、人物与船、水面、正午水柱、灯光和 14 个相机。默认相机面向海岳开襟。可切到九孔石桥、澹泊宁静田字房、九洲清晏中轴或[海晏堂正面](gallery/cycles.jpg)等机位。按 F12 渲染。植株和山石使用关联的网格，形状可在独立化后单独编辑。切换遗址时隐藏「03 盛景」与「07 正午水柱」，显示「04 遗址」，并按需要隐藏「06 水面」中的喷泉池面，保留湖面。此工程是静态场景，抓取、角色动作、水钟时序与飞沫由游戏驱动。
+- 生成的 `modeling/圆明三园·双桨与铜首.blend` 包含场地、园林、盛景、遗址、人物与船、水面、正午水柱、灯光和 14 个相机。默认相机面向海岳开襟。可切到九孔石桥、澹泊宁静田字房、九洲清晏中轴或[海晏堂正面](gallery/cycles.jpg)等机位。按 F12 渲染。植株和山石使用关联的网格，形状可在独立化后单独编辑。切换遗址时隐藏「03 盛景」与「07 正午水柱」，显示「04 遗址」，并按需要隐藏「06 水面」中的喷泉池面，保留湖面。此工程是静态场景，抓取、角色动作、水钟时序与飞沫由游戏驱动。
 - `modeling/游园人·月白.blend` 包含可选月白袍人物的面部、发饰、衣服与共用的鞋子原型，另有隐藏的远景头发及面部网格。衣料纹样、指节收拢与步态由游戏实现。`modeling/御园构件.blend` 保留了早期人物原型、柱头、贝壳浮雕和三级喷水台。
-- `modeling/游园人·束发童子.blend` 含独立的发髻、面部、短袍、两袖与两腿。游戏通过 `src/boy.json` 读取网格，动画由 `actor.js` 和 `wardrobe.js` 驱动。
+- `modeling/游园人·双桨童子.blend` 含独立的发髻、面部、短袍、两袖与两腿。游戏通过 `src/boy.json` 读取网格，动画由 `actor.js` 和 `wardrobe.js` 驱动。
 - [MakeHuman 官方 CC0 核心资产](https://static.makehumancommunity.org/about/license.html)提供头颈、眼部网格与纹理基础。`modeling/face.json` 是从 [MPFB 基础网格及成年女性形态](https://github.com/makehumancommunity/mpfb2/tree/master/src/mpfb/data)和 [MakeHuman 系统资产包](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip) 提取的头颈与眼部数据。皮肤图集仅保留头颈使用的区域。
 - [Poly Haven 的 CC0 材质](https://polyhaven.com/license)用于[石路](https://polyhaven.com/a/monastery_stone_floor)、[墙体](https://polyhaven.com/a/beige_wall_001)、[表面斑驳](https://polyhaven.com/a/rough_plaster_03)、[草地](https://polyhaven.com/a/aerial_grass_rock)、[树皮](https://polyhaven.com/a/bark_brown_02)和[木纹](https://polyhaven.com/a/wood_table_001)。天空使用同站的 [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) 环境图。场景中的通用材质和天空均来自异地采样。
 - 建模流程参考了 [Khazix0918 制作记录](https://x.com/Khazix0918/status/2133770464149623120)，采用独立构件、实例复用、分区显示、重复试渲染。参照[演示视频](https://x.com/Khazix0918/status/2132275712455540912/video/1)中约第 9 秒和第 18 秒的水法与海晏堂立面。原帖视频、模型和音频均未打包。
@@ -67,7 +82,7 @@ blender --background --factory-startup --python-exit-code 1 --python modeling/sc
 
 | 操作 | 功能 |
 |---|---|
-| W A S D、Shift | 行走、奔跑。走入湖面自动乘舟，靠岸后自动下船 |
+| W A S D、Shift | 行走、奔跑。走入湖面后划桨，按住 Shift 加速，松开移动键收桨，靠岸后下船 |
 | 拖动、方向键、滚轮 | 转动视角、调整跟随距离 |
 | 空格 | 在陆地跳跃，可配合方向键 W A S D 移动。触屏点「跳」 |
 | F | 伸手，靠近提灯时可抓起或放下。触屏点「抓」 |
@@ -75,6 +90,7 @@ blender --background --factory-startup --python-exit-code 1 --python modeling/sc
 | Q、T | 切换盛景与遗址示意，切换晴昼与晚霞 |
 | V | 第三人称、第一人称、俯瞰 |
 | O | 人物特写，再按一次返回跟随 |
+| I、← → | 海晏堂赏兽首，左右键换一尊，滚轮缩放。再次按 I 或按 Esc 退出 |
 | Y | 海晏堂池前切换生肖时辰与正午齐喷，也可点击右上方水钟 |
 | M、J | 查看地图、图录与史料 |
 | P | 保存无界面 JPEG 园景 |
@@ -129,12 +145,16 @@ Three.js 的 MIT 许可附在 HTML 末尾。源文件在 src，独立图片在 a
 
 ## 验证命令
 
-在项目目录用 PowerShell 运行以下命令，动作与逐景结果写入 qa/v5，童子近景写入 qa/v6。动作测试通过键盘事件驱动实际的移动和碰撞逻辑，按固定时间步长采样。每段楼梯从下端开始，经踏步走到上平台再原路返回。逐景测试调用快速前往并切到固定取景角度，确认场景里已加载建筑、植物和附属构件，同时检查落点。图集用于对照外观。
+在项目目录用 PowerShell 运行以下命令，动作与逐景结果写入 qa/v5，童子近景与划桨测试写入 qa/v7。动作测试通过键盘事件驱动实际的移动和碰撞逻辑，按固定时间步长采样。每段楼梯从下端开始，经踏步走到上平台再原路返回。逐景测试调用快速前往并切到固定取景角度，确认场景里已加载建筑、植物和附属构件，同时检查落点。图集用于对照外观。
 
 ```powershell
 node build.cjs --offline
 $env:OFFLINE = "1"
 node qa/child.cjs
+node qa/rowing.cjs
+node qa/rowing.cjs old
+node qa/rowing.cjs girl
+node qa/rowing.cjs man
 node qa/check.cjs clock
 node qa/check.cjs motion
 node qa/check.cjs survey
@@ -149,6 +169,15 @@ node qa/check.cjs traverse
 
 `immersion` 套件校验启程穿越题签、两份手札、灯儿对话与见闻存档、作揖/坐下/招手动作，以及放荷灯流程。
 
+划桨测试用 195 帧检查握桨位置、入水深度、转向和收桨，并验证下船后可以起跳。默认角色测试还会遍历十二个赏兽首视角，检查资料标识。
+
 ## 实机镜头
+
+在项目根目录运行以下命令可重新录制[双桨泛舟](gallery/rowing.mp4)。成片位于 qa/v7，长 4 秒，共 96 帧。
+
+```sh
+node qa/rowing-film.cjs
+blender --background --factory-startup --python-exit-code 1 --python modeling/rowing_clip.py
+```
 
 先执行 `node qa/showcase.cjs film`，再运行 `blender --background --factory-startup --python-exit-code 1 --python modeling/showcase.py`。第一步按每秒 24 帧推进游戏，第二步将这 288 帧合成为 `qa/v5/游园实机.mp4`。成片共 12 秒，包含人物特写、提灯跳跃、大水法鹿角喷泉与海晏堂西面四个镜头。固定步长取帧可重复检查动作，视频帧率不代表设备实际游玩帧率。

@@ -12,7 +12,9 @@ if(process.argv.includes('--pages')){
  for(const name of ['uniform-girl.glb','coat-man.glb']){
   fs.copyFileSync('assets/avatar/'+name,'dist/assets/avatar/'+name)
  }
- fs.copyFileSync('docs/gallery/showcase.mp4','dist/showcase.mp4')
+ for(const name of ['showcase.mp4','rowing.mp4']){
+  fs.copyFileSync('docs/gallery/'+name,'dist/'+name)
+ }
  for(const name of files)fs.copyFileSync('assets/'+name+'.jpg','dist/assets/'+name+'.jpg')
 }
 if(process.argv.includes('--offline')){

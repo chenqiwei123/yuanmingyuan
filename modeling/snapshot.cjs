@@ -7,6 +7,8 @@ const {chromium}=require('playwright-core'),fs=require('fs'),{pathToFileURL}=req
   import {traveller} from './src/actor.js'
   let scene=new T.Scene(),w=build(scene,{shadowMap:{}}),avatar=traveller(scene)
   w.common=scene.children[0];avatar.root.position.set(-91,.044,6.3);avatar.step(0,0,0);avatar.boat.position.set(-38,-.44,48)
+  // Resting sculls must point away from opposite sides of the boat.
+  for(const {oar,k} of avatar.rowing.oars)oar.rotation.set(0,k>0?0:Math.PI,-.236,'YXZ')
   scene.updateMatrixWorld(true)
   function b64(arr){
     let a=new Uint8Array(arr.buffer),v=''

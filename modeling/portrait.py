@@ -143,8 +143,8 @@ for name,tex in [('face','face.jpg'),('eyes','eyes.jpg'),('brows','eyebrow001.pn
   vs.append((x*.112*(1-.052*exp(-((y-5.13)/.33)**2)),Y,Z))
   mouth=exp(-((y-5.162)/.092)**4-(X/.203)**4)*min(1,max(0,(z-1.18)*9))
   cheek=exp(-((X-.376)/.188)**2-((y-5.51)/.16)**2)*max(0,min(1,(z-.83)*4))
-  if boy:mouth*=.12;cheek*=.38
-  cs.append((1,.994-mouth*.248-cheek*.116,.997-mouth*.188-cheek*.089) if name=='face' else rgb(0xd5dfde if name=='eyes' else (0x82644d if boy else 0x44312c)))
+  if boy:mouth*=.44;cheek*=.47
+  cs.append((1,.994-mouth*.248-cheek*.116,.997-mouth*.188-cheek*.089) if name=='face' else rgb(0xd5dfde if name=='eyes' else (0x957756 if boy else 0x44312c)))
  for face in quads:
   if name=='eyes' and min(p[1] for p in face)>.86 and max(p[2] for p in face)<.154:continue
   fs.append([v[0] for v in face]);uv.extend([v[1:] for v in face])
@@ -161,7 +161,7 @@ def lock(t,v,f=0):
  r=start*(1-v)+.04*v;A=a+(.29*sin(a*2)+.115)*sin(v*pi)
  ridge=.0014*cos(18*a+v*2)+.00059*sin(47*a+v*5)+f
  return (.084+ridge-.008*edge)*sin(r)*sin(A),1.558+(.123+ridge)*cos(r),-.019-(.113+ridge-.019*edge)*sin(r)*cos(A)+v*.041
-patch(208,31,lock,lambda a,b:tint(0x241b1d,.86+.17*sin(a*tau*18+2*b)+.08*cos(73*a*tau)))
+patch(252 if boy else 208,38 if boy else 31,lock,lambda a,b:tint(0x241b1d,.86+.17*sin(a*tau*18+2*b)+.08*cos(73*a*tau)))
 saved=(vs,fs,cs,uv)
 vs,fs,cs,uv=[list(arr) for arr in saved]
 ell(0,1.662,.055,.065,.06,.058,0x231a19,16,10)
@@ -180,7 +180,7 @@ if boy:
  from boy import make_boy
  make_boy(ell,loft,sweep,patch,export,tint)
  (root/'src/boy.json').write_text(json.dumps(out,separators=(',',':')))
- bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'游园人·束发童子.blend'),compress=True)
+ bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'游园人·双桨童子.blend'),compress=True)
 else:
  ell(0,1.662,.055,.059,.054,.043,0x1a1417,32,18)
  for j in range(64):

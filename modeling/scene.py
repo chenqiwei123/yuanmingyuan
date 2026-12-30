@@ -163,4 +163,4 @@ for area in bpy.context.screen.areas:
   space.shading.color_type='VERTEX';space.overlay.show_overlays=False
   space.clip_end=3000;space.region_3d.view_perspective='CAMERA'
 print('triangles',tris,'objects',len(scene.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·童游水法.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'modeling'/'圆明三园·双桨与铜首.blend'),compress=True)

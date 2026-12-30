@@ -1,3 +1,4 @@
+import {adaptSculler} from './rowing.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {clone as cloneSkeleton} from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -116,6 +117,7 @@ export async function loadHeroAvatar(url, handAnchor, options = {}) {
 
   if (options.procedural) {
     const rig = createProceduralRig(model)
+    const scull = adaptSculler(holder)
     return {
       kind: 'procedural-glb',
       holder,
@@ -124,7 +126,8 @@ export async function loadHeroAvatar(url, handAnchor, options = {}) {
       clips: [],
       handBone: rightHand,
       update(dt, state = {}) {
-        rig.update(dt, state)
+        scull(state.boat ? state.rowing : null)
+        if(!state.boat)rig.update(dt, state)
         syncHandAnchor()
       },
       reset() { rig.reset() }

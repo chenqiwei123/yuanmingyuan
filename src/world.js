@@ -1034,17 +1034,9 @@ export function build(scene,renderer){
  const shimmer=texture(256,(c,n)=>{
   c.fillStyle='#888888';c.fillRect(0,0,n,n);noise(c,n,230)
  });shimmer.colorSpace=T.NoColorSpace
- const lake=new Reflector(new T.PlaneGeometry(1170,860),{textureWidth:768,textureHeight:440,multisample:0,clipBias:.001})
+ const lake=new Reflector(new T.PlaneGeometry(1170,860),{textureWidth:1152,textureHeight:648,multisample:0,clipBias:.001})
  lake.rotation.x=-pi/2;lake.position.set(-330,-.56,270)
  let lm=lake.material
- lm.uniforms.time={value:0};lm.uniforms.wave={value:shimmer}
- lm.vertexShader='varying vec2 loc;\n'+lm.vertexShader.replace('vUv =','loc=position.xy;vUv =')
- lm.fragmentShader='varying vec2 loc;uniform float time;uniform sampler2D wave;\n'+lm.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
-   vec2 st=loc*vec2(.022,.068);
-   float w=texture2D(wave,st*.38+time*.006).r+texture2D(wave,st*.16-time*.005).r-1.;
-   vec4 base=texture2D(tDiffuse,vUv.xy/vUv.w+vec2(.008,.037)*w);
-   float glint=smoothstep(.45,.69,w);
- `).replace('blendOverlay( base.rgb, color )','mix(vec3(.025,.168,.152),base.rgb*vec3(.83,.94,.92),clamp(.68+w*.16,.32,.8))+glint*.7')
  scene.add(lake)
  const hydraulics=waterworks(ancient,pools,jets,lake)
  const skyAtlas=new RGBELoader().load(skies,tex=>{

@@ -1,6 +1,6 @@
 // Deterministic views of the visitor; sample the mesh and action paths of the real game.
 const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),{chromium}=require('playwright-core')
-const dir='qa/v6/'
+const dir='qa/v7/child/'
 ;(async()=>{
  fs.mkdirSync(dir,{recursive:true})
  const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
@@ -26,7 +26,7 @@ const dir='qa/v6/'
     parts.push(o.name);count+=g.index.count/3
    })
    if(parts.filter(x=>x==='trouser').length!==2||!parts.includes('pin'))throw Error('missing parts')
-   if(w.actor.body.scale.y!==.71||count<150000)throw Error('unexpected size or mesh')
+   if(w.actor.body.scale.y!==.71||count<200000)throw Error('unexpected size or mesh')
    return {count,parts}
   })
   console.log(names)

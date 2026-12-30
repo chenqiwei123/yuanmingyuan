@@ -1,3 +1,4 @@
+import {installSculls,rowPose} from './rowing.js'
 import {skiff} from './details.js'
 import {dress} from './wardrobe.js'
 import {loadHeroAvatar} from './external-avatar.js'
@@ -54,6 +55,7 @@ export function traveller(scene,hero=true,tone,modelURL=null){
  const shade=new T.Mesh(new T.PlaneGeometry(1.34,1.34),new T.MeshBasicMaterial({map:new T.CanvasTexture(mask),transparent:true,opacity:.65,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;shade.position.y=.015;shade.scale.y=.67;root.add(shade)
  if(hero)skiff(boat)
+ const rowing=hero?installSculls(boat,boy):null
  boat.visible=false
  const cast=shade.clone()
  if(hero){scene.add(cast);cast.visible=false}
@@ -72,8 +74,11 @@ export function traveller(scene,hero=true,tone,modelURL=null){
     if(!w)continue
     const idx=j*3,x=base[idx],y=base[idx+1],z=base[idx+2]
     const f=T.MathUtils.clamp((-y-.598)/.062,0,1)*grip
-    const dy=y+.282+.034*f*f
-    p.setXYZ(j,x-f*.029,y+w*(c*dy-s*z-.282-y),z+w*(s*dy+(c-1)*z))
+    const wrist=boat.visible&&y<-.536
+    const taper=wrist?1-T.MathUtils.smoothstep(-y,.536,.584):1
+    const dy=wrist?Math.max(y,-.572)+.282:y+.282+.034*f*f
+    const X=wrist?T.MathUtils.lerp((i?1:-1)*.042,x,taper):x-f*.029
+    p.setXYZ(j,X,y+w*(c*dy-s*z*taper-.282-y),z+w*(s*dy+(c*taper-1)*z))
     const ny=norm[idx+1],nz=norm[idx+2]
     n.setXYZ(j,norm[idx],ny+w*((c-1)*ny-s*nz),nz+w*(s*ny+(c-1)*nz))
    }
@@ -108,7 +113,8 @@ export function traveller(scene,hero=true,tone,modelURL=null){
    console.warn('外部角色加载失败，继续使用内置角色：',error)
   })
  }
- return {root,boat,hand,cast,body,boy,get external(){return externalSlot.current},step(dt,speed,t,move,dist=0,life=null){
+ return {root,boat,rowing,hand,cast,body,boy,get external(){return externalSlot.current},step(dt,speed,t,move,dist=0,life=null){
+  if(move&&rowing)rowing.update(root,dt,move,t)
   const {air=false,grip=0,h,land=0,foot}=move||{}
   if(move){
    shade.position.y=.016+h-root.position.y
@@ -117,9 +123,9 @@ export function traveller(scene,hero=true,tone,modelURL=null){
    cast.position.set(root.position.x+.71,h+.009,root.position.z-.91)
    shade.material.opacity=.69/(1+Math.max(0,root.position.y-h)*2.4)
   }
-  boat.rotation.z=.024*Math.sin(t*2.6)
+  if(boat.visible){cast.visible=shade.visible=false}else shade.visible=true
   if(externalSlot.current){
-   externalSlot.current.update(dt,{speed,boat:boat.visible,life,...(move||{})})
+   externalSlot.current.update(dt,{speed,boat:boat.visible,rowing,life,...(move||{})})
    return
   }
   if(!dt){airPose=Number(air);v=0;phase=rest=0}
@@ -144,6 +150,7 @@ export function traveller(scene,hero=true,tone,modelURL=null){
   body.rotation.z=.028*v*Math.cos(phase)+.012*Math.sin(.95*t)
   for(let i=0;i<2;i++){
    const arm=arms[i],leg=legs[i],side=i?1:-1,carry=i?grip:0
+   if(arm.userData.grasp)arm.userData.grasp.visible=false
    const a=phase+i*Math.PI,stride=Math.sin(a)*v
    const flex=Math.max(0,Math.cos(a+.43))*v
    const sit=move?.emote?.name==='sit'?move.emote.k:0
@@ -153,6 +160,7 @@ export function traveller(scene,hero=true,tone,modelURL=null){
    leg.rotation.x=lerp(stride*(.401+.163*running),i?.48:-.36,airPose)-knee*.48
    leg.position.y=.77+airPose*(i?.088:.047)+.086*knee-.042*stride*stride
    const shoe=leg.children[0]
+   shoe.position.y=0
    shoe.rotation.x=-.52*knee+.17*Math.max(0,Math.cos(a+1.42))*v
    shoe.position.z=.47*shoe.rotation.x
    if(boy){
@@ -182,7 +190,8 @@ export function traveller(scene,hero=true,tone,modelURL=null){
     if(rise>0&&rise<.37)leg.position.y+=rise/scale
    }
   }
-  drape(phase,v,t,airPose,dist)
+  if(boat.visible&&rowing)rowPose(rowing,body,arms,legs,sleeves,boy)
+  drape(phase,v,t,airPose,dist,boat.visible)
   if(move&&move.emote){
    const {name,k}=move.emote
    if(name==='bow'){

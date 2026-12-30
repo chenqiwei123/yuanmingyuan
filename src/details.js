@@ -92,7 +92,29 @@ export function skiff(boat){
   bar(0,.464,k*2.56,.46,.54,.062,oak)
   for(let j=0;j<4;j++)bar(0,.349,k*(1.4+.16*j),1.35-.097*j,.072,.153,oak)
  }
- beam([.36,.65,1.31],[1.88,-.17,.79],.043,rim)
- let oar=bar(1.88,-.17,.79,.64,.063,.213,oak)
- oar.rotation.set(0,.31,-.51)
+ // Hoop bands, strakes and the cabin sole. Running the grain along the
+ // long plank axis keeps the highlights continuous over the curling bow.
+ shell(.203,.748,rim,.019);shell(-.077,.714,bronze,.028)
+ for(const m of [rim,oak]){
+  m.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 stock;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstock=position;')
+   shader.fragmentShader='varying vec3 stock;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    float knot=sin(stock.z*3.+stock.y*8.);
+    float t=stock.y*103.+stock.z*2.+2.*knot+sin(stock.x*16.);
+    float grain=.067*cos(t)+.056*sin(3.*t+sin(t));
+    diffuseColor.rgb*=.94+grain+.055*sin(t*.66+stock.x*6.);
+   `)
+  }
+ }
+ for(let k of [-1,1]){
+  for(let j=-2;j<=2;j++){
+   const z=j*.51
+   beam([k*.659,.084,z],[k*.729,.359,z],.036,oak)
+  }
+  for(let i=-4;i<=4;i++){
+   const f=(i*.485/2.6)**4,x=k*(.798-.593*f),y=.408+.42*f
+   beam([x,y-.019,.485*i],[x,y,.485*i],.011,bronze)
+  }
+ }
 }

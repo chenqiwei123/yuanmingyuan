@@ -3,7 +3,7 @@ const action=async a=>click('[data-action='+a+']'),state=()=>p.evaluate(()=>test
 const move=async seq=>p.evaluate(seq=>{
 for(let [k,d] of seq){
  window.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+k}))
- while(d>.001){let dt=Math.min(.05,d/(testWorld.state.boating?7.8:3.78));d-=dt*(testWorld.state.boating?7.8:3.78);testWorld.walk(dt)}
+ while(d>.001){let dt=Math.min(.05,d/(testWorld.state.boating?2.35:3.78));d-=dt*(testWorld.state.boating?2.35:3.78);testWorld.walk(dt)}
  window.dispatchEvent(new KeyboardEvent('keyup',{code:'Key'+k}))
 }
 },seq)

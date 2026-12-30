@@ -153,3 +153,14 @@ kbd{border:1px solid #e8d4ae94;border-radius:3px;padding:3px 7px;font:13px Georg
 /* 移动端礼仪动作按钮 */
 #extra .emote{font:15px var(--kai);color:#ffe6ad}
 @media(max-height:640px){#extra .circle{width:36px;height:36px;margin:3px 0;font-size:14px}#extra .walk svg{width:19px;height:19px}}
+#inspect{position:absolute;right:27px;top:144px;padding:8px 13px;border:1px solid #d7b67999;border-radius:4px;background:#102c2be3;color:#fff1c8;font:17px var(--kai)}
+#inspect:hover,#caption button:hover{background:#28423e}
+#inspect kbd{font:13px system-ui;margin-right:5px}
+#caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);max-width:94vw;width:max-content;display:flex;align-items:center;gap:20px;background:#0b2526e8;border:1px solid #d7b67980;padding:8px 12px;border-radius:4px;text-align:center}
+#caption strong{font:21px var(--kai);color:#ffe6aa}
+#caption span{display:block;margin-top:5px;font:14px 'Microsoft YaHei',sans-serif;color:#f8f3e6}
+#caption button{font-size:26px;color:#ffdf9b;padding:4px 13px}
+#hud.studying > :not(#watch,#inspect,#caption){display:none}
+@media(max-width:850px){#inspect{top:121px;right:15px;font-size:15px;padding:7px 9px}#caption{gap:6px}#caption span{font-size:12px}}
+@media(pointer:coarse){#inspect kbd{display:none}}
+@media(max-height:540px){#hud.studying #watch{top:10px}#hud.studying #inspect{top:55px}}

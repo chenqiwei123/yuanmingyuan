@@ -11,7 +11,8 @@ try{renderer=new T.WebGLRenderer({canvas:view,antialias:true,powerPreference:'hi
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.19,650)
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,2200/innerWidth))
+ const desktop=matchMedia('(pointer:fine)').matches&&!new URLSearchParams(location.search).has('lite')
+ renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,desktop?1.17:1),2,2560/innerWidth))
  renderer.setSize(innerWidth,innerHeight,false)
 }
 window.onresize=resize;resize()
@@ -37,7 +38,7 @@ function updateHeroLights(){
  const dx=camera.position.x-pos.x,dz=camera.position.z-pos.z
  const len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len
  for(const h of heroLights){
-  const s=h.l;s.visible=visible;s.intensity=(h.k>0?9:15)*(actor.boy?.35:1)
+  const s=h.l;s.visible=visible;s.intensity=(h.k>0?9:15)*(actor.boy?.266:1)
   if(h.k>0)s.position.set(pos.x+ux*2.3+1.1,pos.y+(actor.boy?1.83:2.25),pos.z+uz*2.3+.7)
   else s.position.set(pos.x-ux*2.7,pos.y+2.95,pos.z-uz*2.7)
   s.target.position.set(pos.x,pos.y+(actor.boy?.94:1.28),pos.z)
@@ -113,7 +114,7 @@ hud.innerHTML=`<div class="top"><button id="quest" data-action="quest"></button>
  <div class="actions">${[['era','era','时代 Q'],['map','map','地图 M'],['archive','book','图录 J'],['light','sky','日暮切换 T'],['photo','camera','拍照 P'],['menu','menu','菜单 Esc']].map(([id,k,n])=>`<button title="${n}" aria-label="${n}" data-action="${id}">${svg(k)}<b id="${id}Label">${id==='era'?'盛景':id==='map'?'地图':id==='archive'?'图录':''}</b></button>`).join('')}</div></div>
  <button data-action="map" title="打开地图" id="mini"><canvas width="380" height="380" id="radar"></canvas></button>
  <div class="keys"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 奔跑 <kbd>空格</kbd> 跳跃 <kbd>F</kbd> 抓握 <kbd>V</kbd> 视点</div>
- <button id="watch" data-action="watch" title="切换水钟时辰 Y" hidden></button><button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle emote" data-action="bow">揖</button><button class="circle emote" data-action="sit">坐</button><button class="circle emote" data-action="wave">招</button><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
+ <button id="inspect" data-action="inspect" hidden><kbd>I</kbd> 赏兽首</button><div id="caption" hidden><button aria-label="上一尊" data-action="previousHead">‹</button><div><strong id="specimen"></strong><span id="note"></span></div><button aria-label="下一尊" data-action="nextHead">›</button></div><button id="watch" data-action="watch" title="切换水钟时辰 Y" hidden></button><button id="race" data-action="endRace" hidden></button><div id="locale"></div><div id="target"><span></span><i></i></div><button id="use" data-action="use" hidden></button><div id="pad"><i></i></div><button id="grab" data-action="grab" hidden></button><div id="extra"><button class="circle emote" data-action="bow">揖</button><button class="circle emote" data-action="sit">坐</button><button class="circle emote" data-action="wave">招</button><button class="circle" data-action="jump">跳</button><button class="circle" data-action="grab">抓</button>${btn('camera','切换视点','walk')}</div>`
 function toast(txt){clearTimeout(timer);$('toast').textContent=txt;$('toast').style.opacity=1;timer=setTimeout(()=>$('toast').style.opacity=0,1850)}
 function release(){keys.clear();drag=null;stick=[0,0];$('pad').firstChild.style.transform=''}
 function close(){dialog='';overlay.hidden=true;overlay.innerHTML='';release()}
@@ -123,7 +124,7 @@ function panel(name,label,title,content,wide=false){
 }
 function guide(){
  panel('help','游园须知','操作指南',`<div class="guide">${[
- ['W A S D','前后左右移动，按住 Shift 奔跑'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或在金色标记旁读手札、与灯儿交谈'],['B / X / N','作揖行礼、坐下休憩、招手示意；移动会自动结束动作'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
+ ['W A S D','在陆地步行，入水后坐下划船。按住 Shift 加速，松开方向键收桨'],['空格','在陆地起跳，搭配方向键可向前跳跃'],['F','伸手抓握。走近橙色提灯按 F 拿起，再按 F 放下。传送或切换时代后提灯归位'],['鼠标拖动','环顾四周，滚轮调整距离，方向键也可转向'],['E','在金色标记旁查看线索，或在金色标记旁读手札、与灯儿交谈'],['B / X / N','作揖行礼、坐下休憩、招手示意；移动会自动结束动作'],['M','打开地图，查看三园全图，点击地名快速前往'],['V','切换跟随、第一人称和高空俯瞰'],['O','人物特写。拖动旋转镜头，滚轮变焦，再按 O 退出'],['I','海晏堂赏兽首，左右键换一尊，拖动旋转，滚轮变焦'],['Y','在盛景海晏堂切换十二时辰，观察兽首轮流喷水，再回到正午齐喷'],['Q / T','切换盛景与遗址，或切换日景与晚霞'],['J / P','打开铜版画图录，或保存无界面照片'],['Esc','关闭窗口或打开暂停菜单，挑战莲灯竞走']].map(a=>'<kbd>'+a[0]+'</kbd><div>'+a[1]+'</div>').join('')}</div><p class="desc small">暂停菜单可挑战黄花阵莲灯竞走。走入湖面自动乘舟，靠岸自动登岸。触屏使用左下摇杆，滑动画面转向。点击任务可查看提示。</p>
  <div class="row">${act('close','知道了','primary')}${act('full','切换全屏')}</div>`)
 }
 function archive(i=0){
@@ -143,12 +144,37 @@ function questUI(){
  $('quest').innerHTML=free||!s?`<small>${!s?'六章已集齐':'自由游园'}</small><b>三园漫游</b><span>点击查看主线</span>`:
  `<small>主线　${pad(step+1)} / 06</small><b>${s.title}</b><span>${s.hint}</span>`
 }
+// The lens references the actual fountain outlets, including their staggered plan.
+const notes=['圆耳、细吻与口须','横展的耳朵与向前回弯的牛角','额头「王」纹与狮形颊鬃','长耳内凹，口鼻短于鼠首','分叉角与长须','低扁颅顶与鳞纹','额鬃、长鼻梁与张开的鼻翼','后卷角与下颌','桃形面廓与眉弓','鸡冠、尖喙与肉垂','折耳与短毛','下折的大耳与外露的獠牙']
+let study=-1,azimuth=.7,elevation=.12,magnification=1
+function studyHead(i){
+ study=i
+ hud.classList.toggle('studying',i!==-1)
+ $('caption').hidden=i===-1
+ $('inspect').innerHTML='<kbd>I</kbd> '+(i===-1?'赏兽首':'返回游园')
+ if(i===-1)return
+ const record=[0,1,2,3,6,8,11].includes(i)?'参照传世铜像':'形制推演'
+ $('specimen').textContent='鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]+'首　·　'+record
+ $('note').textContent=notes[i]
+}
+function lens(){
+ const mouth=world.hydraulics.outlets[study],side=study%2?-1:1
+ const extra=[.04,.12,.05,.28,.18,0,.164,.046,.03,.023,.046,.048][study]
+ const center=mouth.clone()
+ center.z+=side*.371;center.y+=.092+extra*.57
+ const r=(1.36+extra*1.89)*magnification*Math.max(1,.99/camera.aspect)
+ camera.position.set(center.x-r*Math.sin(azimuth)*Math.cos(elevation),center.y+r*Math.sin(elevation),center.z-side*r*Math.cos(azimuth)*Math.cos(elevation))
+ center.y-=.075*magnification
+ camera.lookAt(center);camera.fov=39;camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ actor.root.visible=actor.cast.visible=false
+}
 function nearClock(){
  return !era&&Math.hypot(pos.x+15,pos.z+15)<27
 }
 function refreshClock(){
  const watch=$('watch'),h=world.hydraulics.hour.value
- watch.hidden=!nearClock()
+ $('inspect').hidden=watch.hidden=!nearClock()
+ if(watch.hidden&&study>=0)studyHead(-1)
  const caption=h<0?'正午齐喷':'子丑寅卯辰巳午未申酉戌亥'[h]+'时 · '+'鼠牛虎兔龙蛇马羊猴鸡狗猪'[h]+'首'
  if(watch.dataset.hour!==String(h)){
   watch.dataset.hour=h
@@ -175,12 +201,12 @@ function setPos(i){
  const [x,z,a]=stops[i].spawn
  pos.set(x,.08,z);yaw=a;pitch=.18;radius=4.5;mode=0;actor.root.rotation.y=-yaw
  player.reset()
- if(i===0)pitch=.043
+ if(i===0){pitch=.098;radius=actor.boy?3.19:4.5}
  if(i===1)pitch=.47
  if(i===2||i===3){pitch=.1;radius=6.8}
  if(i===2&&world.hydraulics.hour.value!==-1)world.hydraulics.setHour(-1)
  if(i===4){yaw=0;pitch=.04;mode=1}
- if(i===5){yaw=pi;pitch=.08}
+ if(i===5){yaw=pi;pitch=.115}
 }
 function begin(roam=false){
  playing=true;free=roam;home.hidden=true;hud.hidden=false
@@ -296,6 +322,17 @@ function visit(index){
 }
 function action(id){
  if(!id)return
+ if(id==='inspect'){
+  if(nearClock()){
+   release();azimuth=.7;elevation=.12;magnification=1
+   studyHead(study>=0?-1:world.hydraulics.hour.value<0?6:world.hydraulics.hour.value)
+  }
+  return
+ }
+ if(study>=0){
+  if(id==='previousHead'||id==='nextHead'){studyHead((study+(id==='previousHead'?11:1))%12);return}
+  if(!['watch','photo','light'].includes(id))studyHead(-1)
+ }
  if(id.startsWith('zone'))return showMap(+id.slice(4))
  if(id.startsWith('place'))return visit(+id.slice(5))
  if(id.startsWith('tab'))return archive(+id.slice(3))
@@ -342,14 +379,15 @@ function action(id){
    if(!nearClock()){toast('请在盛景模式下前往海晏堂查看水钟');break}
    const h=(world.hydraulics.hour.value+2)%13-1
    world.hydraulics.setHour(h)
+   if(study>=0&&h>=0)studyHead(h)
    const title=refreshClock()
    toast(h<0?'正午 · 十二兽首齐喷':title+'喷水')
    break
   }
   case 'light':world.light(night=!night);toast(night?'暮色':'晴昼');break
   case 'portrait':{
-   if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=4.35;toast('回到跟随视角')}
-   else{mode=0;yaw=Math.PI-actor.root.rotation.y;pitch=.05;radius=actor.boy?.945:1.12;toast('人物特写 · 拖动旋转，按 O 返回')}
+   if(mode===0&&radius<2.4){yaw=-actor.root.rotation.y;pitch=.18;radius=actor.boy?3.19:4.35;toast('回到跟随视角')}
+   else{mode=0;yaw=(boating?0:Math.PI)-actor.root.rotation.y;pitch=.046;radius=actor.boy?.783:1.05;toast('人物特写 · 拖动旋转，按 O 返回')}
    break
   }
   case 'camera':if(radius<2.4){radius=4.35;yaw=-actor.root.rotation.y}mode=(mode+1)%3;toast(['跟随视角','第一人称','高空俯瞰'][mode]);break
@@ -361,24 +399,26 @@ function action(id){
 document.addEventListener('click',e=>{if(e.target===overlay)close();else action(e.target.closest('[data-action]')?.dataset.action)})
 window.onkeydown=e=>{
  const k=e.code
+ if(study>=0&&['Escape','ArrowLeft','ArrowRight'].includes(k)){if(!e.repeat)action(k==='Escape'?'inspect':k==='ArrowLeft'?'previousHead':'nextHead');return}
  if(k==='Escape'&&!e.repeat){if(dialog.startsWith('zoom'))archive(dialog==='zoom6'?7:+dialog.slice(4));else if(dialog)close();else if(playing)menu();return}
  if(dialog){if(!e.repeat&&((dialog==='map'&&k==='KeyM')||(dialog==='archive'&&k==='KeyJ')))close();return}
  if(!playing){if(k==='ArrowRight'||k==='ArrowLeft')action(k==='ArrowLeft'?'prev':'next');return}
  if(k==='Space')e.preventDefault()
  keys.add(k)
  if(e.repeat)return
- action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyY:'watch',KeyO:'portrait',KeyP:'photo',KeyH:'help',KeyB:'bow',KeyX:'sit',KeyN:'wave'})[k])
+ action(({Space:'jump',KeyF:'grab',KeyE:'use',KeyQ:'era',KeyM:'map',KeyJ:'archive',KeyT:'light',KeyV:'camera',KeyI:'inspect',KeyY:'watch',KeyO:'portrait',KeyP:'photo',KeyH:'help',KeyB:'bow',KeyX:'sit',KeyN:'wave'})[k])
 }
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=release
 view.onpointerdown=e=>{drag=[e.clientX,e.clientY,e.pointerId];view.setPointerCapture(e.pointerId)}
 view.onpointermove=e=>{
  if(!drag||e.pointerId!==drag[2]||!playing||dialog)return
+ if(study>=0){azimuth=clamp(azimuth+(e.clientX-drag[0])*.007,-1.47,1.47);elevation=clamp(elevation+(e.clientY-drag[1])*.006,-.4,.93);drag=[e.clientX,e.clientY,e.pointerId];return}
  yaw+=(e.clientX-drag[0])*.005;pitch=clamp(pitch+(e.clientY-drag[1])*.004,-.55,1.12)
  drag=[e.clientX,e.clientY,e.pointerId]
 }
 view.onlostpointercapture=()=>drag=null
-view.onwheel=e=>{if(!playing||dialog||mode!==0)return;radius=clamp(radius+e.deltaY*(radius<2.4?.0017:.005),.48,11)}
+view.onwheel=e=>{if(study>=0){magnification=clamp(magnification+e.deltaY*.00087,.59,1.37);return}if(!playing||dialog||mode!==0)return;radius=clamp(radius+e.deltaY*(radius<2.4?.0017:.005),.48,11)}
 const joystick=$('pad')
 joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);joystick.onpointermove(e)}
 joystick.onpointermove=e=>{
@@ -395,12 +435,13 @@ function walk(dt){
  yaw+=dt*1.78*(held('ArrowRight')-held('ArrowLeft'))
  pitch=clamp(pitch+dt*(held('ArrowDown')-held('ArrowUp')),-.55,1.12)
  let u=held('KeyD')-held('KeyA')+stick[0],v=held('KeyW')-held('KeyS')+stick[1],mag=Math.hypot(u,v)
- let speed=(boating?7.8:keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(...stick)>.91?7.2:3.78)*Math.min(1,mag)
+ if(study>=0&&(mag>0||!nearClock()))studyHead(-1)
+ let speed=(boating?(keys.has('ShiftLeft')||keys.has('ShiftRight')?3.9:2.35):keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(...stick)>.91?7.2:3.78)*Math.min(1,mag)
  if(speed>0){
   player.cancelEmote()
   let x=(Math.cos(yaw)*u+Math.sin(yaw)*v)/mag,z=(Math.sin(yaw)*u-Math.cos(yaw)*v)/mag
   let angle=Math.atan2(-x,-z)-actor.root.rotation.y
-  actor.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*14)
+  actor.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*(boating?4.6:14))
   let n=Math.max(1,Math.ceil(dt*speed/.19))
   for(let i=0;i<n;i++){
    let X=clamp(pos.x+x*dt*speed/n,-881,223),Z=clamp(pos.z+z*dt*speed/n,-115,685)
@@ -414,13 +455,13 @@ function walk(dt){
  let grab=$('grab')
  grab.hidden=!player.prompt
  if(grab.dataset.txt!==player.prompt){grab.dataset.txt=player.prompt;grab.innerHTML='<kbd>F</kbd> '+player.prompt}
- actor.boat.visible=boating
- actor.boat.position.copy(pos);actor.boat.position.y-=.13;actor.boat.rotation.y=actor.root.rotation.y
+ world.hydraulics.stroke(actor.boat,actor.rowing,time,dt)
  actor.root.visible=mode!==1
  const portrait=mode===0?clamp((2.4-radius)/1.6,0,1):0
- const focus=pos.clone();focus.y=player.cameraHeight+(actor.boy?(mode===1?1.11:1.07+.038*portrait):(mode===1?1.58:1.37+.16*portrait))
- let r=mode===2?43:mode===1?0:radius
- let a=mode===2?1.33:pitch
+ const focus=pos.clone();focus.y=player.cameraHeight+(actor.boy?(mode===1?1.11:1.04+.057*portrait):(mode===1?1.58:1.37+.16*portrait))
+ if(boating)focus.y-=actor.boy?.245:.346
+ let r=mode===2?43:mode===1?0:boating&&radius>=2.4?radius+.86:radius
+ let a=mode===2?1.33:pitch+(boating&&!mode&&radius>=2.4?.149:0)
  const forward=new T.Vector3(Math.sin(yaw)*Math.cos(a),-Math.sin(a),-Math.cos(yaw)*Math.cos(a))
  if(!mode){
   for(let j=.2;j<r;j+=.2)if(hit(focus.x-j*forward.x,focus.z-j*forward.z,.08,focus.y-j*forward.y)||world.ground.floor(focus.x-j*forward.x,focus.z-j*forward.z)>focus.y-j*forward.y-.21){r=j-.12;break}
@@ -429,9 +470,10 @@ function walk(dt){
  camera.position.copy(focus).addScaledVector(forward,-r)
  camera.position.y=Math.max(camera.position.y,.55)
  camera.lookAt(focus.addScaledVector(forward,mode===1?10:1.7))
- let fov=mode===1?73:mode===2?56:61-23*portrait
+ let fov=mode===1?73:mode===2?56:61-25*portrait
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  camera.updateMatrixWorld()
+ if(study>=0)lens()
  updateHeroLights()
  if(lastMap+.08<time||!dt){paintMap($('radar'),true);lastMap=time}
  near=stops.findIndex((s,i)=>distance(s)<(i===1?4.12:(i===0||i===2)?4.75:3.35))
@@ -475,7 +517,7 @@ function renderView(){
  updateShadow(player.held)
  const p=camera.position
  const distance=actor.root.visible?Math.hypot(p.x-pos.x,p.y-pos.y-(actor.boy?1.1:1.54),p.z-pos.z):Infinity
- draw(distance<2.48?distance:0)
+ draw(study>=0?camera.position.distanceTo(world.hydraulics.outlets[study])+.44:distance<2.48?distance:0)
 }
 let last=performance.now()
 function animate(now){
@@ -501,6 +543,10 @@ function openPreview(query){
  if(storySite>=0)setPos(storySite)
  else visit(parkSite)
  if(query.get('era')==='ruins')eraSet(true)
+ if(nearClock()&&query.has('head')){
+  const name=query.get('head'),index='鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(name)
+  if(index>=0&&name.length===1)studyHead(index)
+ }
  if(query.get('time')==='dusk')action('light')
 }
 // TextureLoader decodes the embedded JPEGs asynchronously, including offline.

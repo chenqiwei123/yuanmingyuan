@@ -152,7 +152,7 @@ export function motion(scene,world,actor,toast){
   }
   const reach=carried?1:gesture>0?Math.sin(gesture*Math.PI/.66):0
   grip+=T.MathUtils.clamp(reach-grip,-dt*4.4,dt*4.4)
-  actor.step(dt,boat?0:speed,t,{grip,air,velocity,h:boat?pos.y:h,land,foot:surface,emote:emoteState})
+  actor.step(dt,boat?0:speed,t,{boat,rowSpeed:speed,grip:boat?0:grip,air,velocity,h:boat?pos.y:h,land,foot:surface,emote:emoteState})
   nearest=null
   let best=1.87
   for(const l of lamps){
@@ -163,9 +163,10 @@ export function motion(scene,world,actor,toast){
   }
   const smooth=transition*transition*(3-2*transition)
   if(carried){
-   actor.hand.getWorldPosition(hand)
+   if(boat){hand.set(0,.386+handleHeight,-1.68);actor.boat.localToWorld(hand)}
+   else actor.hand.getWorldPosition(hand)
    carried.position.copy(hand).lerp(origin,smooth)
-   carried.rotation.set(.12*Math.sin(t*6)*Math.min(1,speed/3),actor.root.rotation.y,.08*Math.sin(t*3.7))
+   carried.rotation.set(boat?.013*Math.sin(t*2):.12*Math.sin(t*6)*Math.min(1,speed/3),actor.root.rotation.y,.08*Math.sin(t*3.7))
   }
   if(releasing){
    releasing.position.copy(releasing.to).lerp(origin,smooth)

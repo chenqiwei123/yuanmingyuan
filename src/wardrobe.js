@@ -77,11 +77,11 @@ function material(map,r=.58,extra={}){
  return new T.MeshPhysicalMaterial({map,roughness:r,vertexColors:true,side:T.DoubleSide,...extra})
 }
 const mats={
- face:material(skin,.6,{emissive:0x2a1712,emissiveIntensity:.2,clearcoat:.08,clearcoatRoughness:.62,sheen:.22,sheenColor:new T.Color(0xffd8c2),sheenRoughness:.85,envMapIntensity:.45}),
- eyes:material(eyes,.1,{clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.35}),
+ face:material(skin,.67,{emissive:0x2a1712,emissiveIntensity:.2,clearcoat:.08,clearcoatRoughness:.62,sheen:.22,sheenColor:new T.Color(0xffd8c2),sheenRoughness:.85,envMapIntensity:.45}),
+ eyes:material(eyes,.1,{clearcoat:.61,clearcoatRoughness:.104,envMapIntensity:.87}),
  lashes:material(lashes,.69,{alphaTest:.064,transparent:true,depthWrite:false,opacity:.81}),
  brows:material(brows,.69,{alphaTest:.04,transparent:true,opacity:.88}),
- hair:material(null,.4,{clearcoat:.34,clearcoatRoughness:.32,sheen:.4,sheenColor:new T.Color(0x7a5c3c),sheenRoughness:.55,envMapIntensity:.8}),
+ hair:material(null,.48,{clearcoat:.17,clearcoatRoughness:.32,sheen:.4,sheenColor:new T.Color(0x7a5c3c),sheenRoughness:.55,envMapIntensity:.8}),
  pin:material(null,.26,{metalness:.62,envMapIntensity:1.25}),
  shoe:material(null,.5,{envMapIntensity:.4}),
  robe:material(thread,.55,{sheen:.9,sheenColor:new T.Color(0xdcc88e),sheenRoughness:.6,envMapIntensity:.42})
@@ -91,7 +91,10 @@ mats.face.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
   float edge=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
   float pore=fract(sin(dot(floor(vMapUv*3490.),vec2(.1613,1.7648)))*2153.34);
-  outgoingLight=outgoingLight*(.98+.04*pore)+edge*vec3(.052,.019,.009);
+  vec3 warmth=vec3(1.,.965,.925);
+  // Soft highlight rolloff retains the eyebrows and nose in daylight.
+  vec3 adjusted=outgoingLight*warmth;
+  outgoingLight=adjusted*(.984+.032*pore)/(1.+.27*adjusted)+edge*vec3(.041,.017,.01);
   #include <opaque_fragment>`)
 }
 // 由主控注入室内摄影棚环境贴图（PMREM），只作用于角色材质，不改变全园光照。
@@ -117,7 +120,7 @@ const cloth=mats.robe.clone()
 cloth.map=new T.CanvasTexture(weave)
 cloth.map.wrapS=cloth.map.wrapT=T.RepeatWrapping;cloth.map.repeat.set(5,6)
 cloth.map.colorSpace=T.SRGBColorSpace;cloth.map.anisotropy=4
-cloth.roughness=.89;cloth.sheen=.14
+cloth.roughness=.83;cloth.sheen=.19;cloth.color.setHex(0xeee8df)
 mats.linen=cloth
 export function dress(body,arms,legs,hero,tone,boy=false){
  const head=new T.Group()
@@ -190,7 +193,7 @@ export function dress(body,arms,legs,hero,tone,boy=false){
    }
   }
  })
- return function animate(phase,v,t,air=0,dist=0){
+ return function animate(phase,v,t,air=0,dist=0,seated=false){
   if(!reduced){
    const blink=1-T.MathUtils.smoothstep(Math.abs((t%4.23)-3.51),.015,.126)
    for(const ob of blinking)ob.morphTargetInfluences[0]=blink
@@ -213,6 +216,19 @@ export function dress(body,arms,legs,hero,tone,boy=false){
   for(let i=0;i<p.count;i++){
    const x=base[i*3],y=base[i*3+1],z=base[i*3+2]
    if(y>.9)continue
+   if(seated){
+    const w=T.MathUtils.smoothstep(.92-y,0,boy?.34:.8)
+    const front=T.MathUtils.smoothstep(-z,-.052,.124)
+    const dy=boy?(.102+.174*front):.51
+    const tint=robe.geometry.attributes.color
+    const tie=boy&&tint.getZ(i)>tint.getX(i)
+    const lift=tie?.027*T.MathUtils.smoothstep(.926-y,0,.093):0
+    const Y=y+dy*w+.046*front*Math.sin(w*Math.PI)-.77+lift
+    const Z=z-w*(boy?.075+front*.215:.427)-lift
+    const lean=body.rotation.x*w
+    p.setXYZ(i,x*(1+w*.107),.77+Y*Math.cos(lean)+Z*Math.sin(lean),Z*Math.cos(lean)-Y*Math.sin(lean))
+    continue
+   }
    if(boy){
     const weight=T.MathUtils.smoothstep(.96-y,0,.38)
     const speed=v*Math.sin(phase-3*y)

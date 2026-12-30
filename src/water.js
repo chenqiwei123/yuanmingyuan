@@ -1,3 +1,4 @@
+import {surfaceDetail} from './ripples.js'
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 const {cos,sin,PI,sqrt}=Math
@@ -66,7 +67,7 @@ export function waterworks(ancient,pools,jets,lake){
  }
  const flat=geometry(vertices,faces)
  attribute(flat,'uv',coords,2);flat.computeVertexNormals()
- const mirror=new Reflector(flat,{textureWidth:768,textureHeight:432,multisample:0,clipBias:.001})
+ const mirror=new Reflector(flat,{textureWidth:1152,textureHeight:648,multisample:0,clipBias:.001})
  mirror.rotation.x=-PI/2;mirror.position.y=level
  ancient.add(mirror)
  let draw=mirror.onBeforeRender
@@ -79,39 +80,17 @@ export function waterworks(ancient,pools,jets,lake){
   let visible=mirror.visible;mirror.visible=false
   showLake.apply(this,args);mirror.visible=visible
  }
- let m=mirror.material
- m.uniforms.time=time;m.uniforms.dusk=dusk
- m.vertexShader='varying vec2 wp,edge;\n'+m.vertexShader.replace('vUv =','wp=vec2(position.x,-position.y);edge=uv;vUv =')
- m.fragmentShader=`varying vec2 wp,edge;
- uniform float time,dusk;
- uniform sampler2D tDiffuse;
- varying vec4 vUv;
- void main(){
- vec2 u=wp;
- float a=u.x*5.+u.y*8.+time*1.9+sin(u.y*6.+time)*.42;
- float b=u.x*9.-u.y*4.-time*1.6+sin(u.x*4.3-time)*.7;
- float c=u.x*22.+u.y*15.+time*3.1;
- vec2 n=vec2(cos(a)+sin(c)*.33,cos(b)+cos(c)*.32)*.013;
- vec2 proj=vUv.xy/vUv.w;
- vec3 env=texture2D(tDiffuse,clamp(proj+n,.002,.998)).rgb;
- float f=1.-abs(normalize(cameraPosition-vec3(u.x,.514,u.y)).y);
- float ripple=pow(.5+.5*sin(a+cos(b)*1.9),9.)+pow(.5+.5*sin(b*1.4+sin(a)),11.);
- vec3 bottom=vec3(.038,.221,.204)*(.87+.26*ripple);
- vec3 color=mix(bottom,env*vec3(.76,.95,.92),.24+.59*f*f);
- color+=vec3(.35,.38,.36)*smoothstep(1.53,2.48,cos(a)+cos(b)+.59*sin(c));
- color*=1.-.38*smoothstep(.92,1.,length(edge));
- gl_FragColor=vec4(color*mix(vec3(1.),vec3(.76,.63,.61),dusk),1.);
- #include <colorspace_fragment>
- }`
+ const stroke=surfaceDetail(mirror,lake,time,dusk)
  // Launch velocities satisfy the ballistic equation with the specified apex and impact point.
  const pts=[],uv=[],index=[],orig=[],velocity=[],phases=[],impact=[],ringUV=[],phaseRing=[],ri=[]
- const groups=[]
+ const groups=[],outlets=[]
  let seed=53
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const drop=(p,v,life,delay,w,fade,kind)=>{
   orig.push(p.x,p.y,p.z);velocity.push(...v);phases.push(life,delay,w,fade);impact.push(kind)
  }
  for(let [a,end,h,slot=-1] of jets){
+  if(slot>=0)outlets[slot]=a.clone()
   const group={slot,tri:index.length,drop:orig.length/3,ring:ri.length}
   groups.push(group)
   let b=end.clone();if(b.y<.65)b.y=level+.006
@@ -202,7 +181,7 @@ export function waterworks(ancient,pools,jets,lake){
    geom.index.array.set(visible);geom.index.needsUpdate=true;geom.setDrawRange(0,visible.length)
   }
  }
- return {time,dusk,mirror,hour,setHour,update(t,camera){
+ return {time,dusk,mirror,stroke,outlets,hour,setHour,update(t,camera){
   time.value=t
   let close=ancient.visible&&pools.some(([x,z])=>Math.hypot(camera.position.x-x,camera.position.z-z)<85)
   mirror.visible=close;stream.visible=close;mist.visible=close;foam.visible=close

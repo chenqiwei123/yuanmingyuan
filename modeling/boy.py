@@ -11,10 +11,18 @@ def make_boy(ell,loft,sweep,patch,export,tint):
     shade=0x3c2b26
     slate=0x486069
     edge=0x263c43
-    collar=0x645e55
+    collar=0x374c4c
     skin=0xe6b391
     # A compact, twisted knot and individual flyaway hairs.
-    ell(0,1.681,.031,.044,.033,.041,0x22181a,36,20)
+    ell(0,1.681,.031,.044,.033,.041,0x22181a,52,32)
+    # Swept ridges running all the way over the bun, including its crown.
+    for j in range(55):
+        a=j*tau/55
+        def crown(t):
+            u=t*pi
+            f=a+.61*sin(u)
+            return .0446*cos(f)*sin(u),1.681+.0335*cos(u),.031+.0416*sin(f)*sin(u)
+        sweep(crown,lambda t:.00081*sin(pi*t)+.00011,[0x21181b,0x4e3730,0x372722][j%3],24,4)
     for j in range(52):
         a=j*tau/52
         def winding(t):
@@ -57,12 +65,22 @@ def make_boy(ell,loft,sweep,patch,export,tint):
         raise ValueError(y)
     for s in [1,-1]:
         def lapel(u,t):
-            y=1.395-(.233 if s==1 else .398)*t
+            y=1.395-(.165 if s==1 else .398)*t
             a=s*(.891*(1-t)**3+.30-.57*t-(.825*t*t if s==-1 else 0))
             return point(a+s*(u-.45)*(.514+.3*(1-t)**4),y,.005+(s==-1)*.008+.004*sin(pi*u))
-        patch(20,65,lapel,lambda u,t:tint(binding if u<.16 else edge if u<.22 or u>.945 else collar,1+.09*sin(u*23)),s==1)
+        patch(32,91,lapel,lambda u,t:tint(binding if u<.16 else edge if u<.22 or u>.945 else collar,1+.09*sin(u*23)),s==1)
         for u,c in [(.14,binding),(.93,0xb49b79)]:
             sweep(lambda t:lapel(u,t),.0019,c,35,5)
+        # Double couched silk edging, tiny lozenges and seed stitches.
+        for u,c in [(.261,0xd4b480),(.852,0xb7a17d)]:
+            sweep(lambda t:lapel(u,t),.00114,c,95,6)
+        for j in range(10 if s==1 else 18):
+            q=(j+.47)/(10 if s==1 else 18)
+            for side in [-1,1]:
+                def braid(t):
+                    return lapel(.556+side*.195*sin(t*pi),q+(t-.5)*(.076 if s==1 else .044))
+                sweep(braid,.0009,0xc9ae77,10,5)
+            ell(*lapel(.556,q),.00193,.00187,.00193,0xe5cb96,8,6)
     for u in [0,.03]:
         sweep(lambda t:point(1.169-.14*t+u,.987-.388*t,.0024),.0022,0xc3a580,26,6)
     # Broad belt, layered binding, side knot and the two free ends.
@@ -112,6 +130,11 @@ def make_boy(ell,loft,sweep,patch,export,tint):
             ell(k*.023,-.596-length,-.035+.019*j,.0075,.0075,.0075,skin)
         sweep(lambda t:(k*(.039-.021*t),-.551-.067*t,-.039-.025*sin(pi*t*.65)),lambda t:.014-.005*t,skin,10,8)
         ell(k*.018,-.618,-.061,.009,.009,.009,skin)
+        for y,color in [(-.476,slate),(-.461,0xaf8e5c),(-.453,slate),(-.431,slate)]:
+            def hem(t):
+                a=t*tau
+                return k*.05+.123*sin(a),y+.0013*cos(11*a),-.128*cos(a)
+            sweep(hem,.0018,color,89,6)
         export(name,offset=(k*.178,1.322,0))
     pants=[(-.695,.049,.056,light,0),(-.592,.048,.056,light,.002),(-.526,.057,.066,light,.003),
            (-.497,.06,.072,collar,.003),(-.486,.07,.076,wool,.005),(-.473,.072,.076,shade,.003),
